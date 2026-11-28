@@ -1,6 +1,8 @@
 -- BargainCar | Esquema inicial para MariaDB/MySQL
 -- Execute apenas em banco vazio: o script recria as tabelas listadas.
 -- As cidades serao importadas posteriormente via CSV.
+-- Depois de importar este esquema inicial, execute em backend: php spark migrate
+-- As migrations adicionam os dados detalhados dos veiculos sem apagar anuncios.
 -- A exclusao logica dos anuncios utiliza deleted_at.
 
 CREATE DATABASE IF NOT EXISTS bargaincar

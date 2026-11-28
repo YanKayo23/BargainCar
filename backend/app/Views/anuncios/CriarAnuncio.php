@@ -78,13 +78,15 @@ $sucesso = session('sucesso');
 
     <link
         rel="stylesheet"
-        href="<?= base_url('css/CriarAnuncio.css') ?>"
+        href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-veiculo"
     >
 </head>
 
 <body>
 
 <main class="pagina-criar-anuncio">
+
+    <a class="voltar" data-voltar href="<?= site_url(session('modo_perfil') === 'loja' ? 'perfil-loja' : 'meu-perfil') ?>">← Voltar</a>
 
     <div class="cabecalho-pagina">
         <h1>Criar anúncio</h1>
@@ -163,39 +165,7 @@ $sucesso = session('sucesso');
                         >
                     </div>
 
-                    <div class="linha-campos">
-
-                        <div class="campo">
-                            <label for="ano">Ano *</label>
-
-                            <input
-                                type="number"
-                                id="ano"
-                                name="ano"
-                                value="<?= esc(old('ano', ''), 'attr') ?>"
-                                min="1900"
-                                max="2100"
-                                placeholder="2020"
-                                required
-                            >
-                        </div>
-
-                        <div class="campo">
-                            <label for="preco">Preço (R$) *</label>
-
-                            <input
-                                type="number"
-                                id="preco"
-                                name="preco"
-                                value="<?= esc(old('preco', ''), 'attr') ?>"
-                                min="0.01"
-                                step="0.01"
-                                placeholder="45000.00"
-                                required
-                            >
-                        </div>
-
-                    </div>
+                    <?= view('anuncios/CamposVeiculo', ['veiculo' => []]) ?>
 
                     <div class="campo">
                         <label for="cor">Cor *</label>
@@ -223,18 +193,6 @@ $sucesso = session('sucesso');
                         ><?= esc(old('descricao', '')) ?></textarea>
                     </div>
 
-                    <div class="campo">
-                        <label for="defeitos">
-                            Defeitos conhecidos
-                        </label>
-
-                        <textarea
-                            id="defeitos"
-                            name="defeitos"
-                            rows="3"
-                            placeholder="Informe os defeitos conhecidos."
-                        ><?= esc(old('defeitos', '')) ?></textarea>
-                    </div>
 
                     <div class="campo">
                         <label for="debitos_pendentes">
@@ -483,6 +441,8 @@ $sucesso = session('sucesso');
 </main>
 
 <script src="<?= base_url('js/CriarAnuncio.js') ?>"></script>
+
+<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128"></script>
 
 </body>
 </html>

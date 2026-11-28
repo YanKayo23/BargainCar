@@ -7,6 +7,7 @@ use App\Models\CidadeModel;
 use App\Models\LojaModel;
 use App\Models\MidiaModel;
 use App\Models\UsuarioModel;
+use App\Libraries\VeiculoDados;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -67,23 +68,25 @@ class AnunciosController extends BaseController
         $regras = [
             'tipo_anunciante' => 'required|in_list[pessoa,loja]',
             'titulo' => 'required|max_length[150]',
-            'ano' => 'required|integer|greater_than_equal_to[1900]|less_than_equal_to[' . (date('Y') + 1) . ']',
             'preco' => 'required|numeric|greater_than[0]|less_than_equal_to[9999999999.99]',
             'cor' => 'required|max_length[50]',
             'descricao' => 'required',
-            'defeitos' => 'permit_empty',
             'debitos_pendentes' => 'permit_empty',
             'situacao_documentacao' => 'required|max_length[100]',
             'cidade_id' => 'required|is_not_unique[cidades.codigo_ibge]',
             'contato' => 'required|max_length[30]',
         ];
 
+        $regras += VeiculoDados::regras();
         if (! $this->validateData($dados, $regras)) {
             return redirect()->back()->withInput()
                 ->with('erros', $this->validator->getErrors());
         }
 
         $validado = $this->validator->getValidated();
+        if ($erroVeiculo = VeiculoDados::erroComplementar($dados)) {
+            return redirect()->back()->withInput()->with('erros', ['veiculo' => $erroVeiculo]);
+        }
         $lojaId = null;
 
         if ($validado['tipo_anunciante'] === 'loja') {
@@ -161,11 +164,11 @@ class AnunciosController extends BaseController
                 'contato' => $validado['contato'],
                 'data_expiracao' => date('Y-m-d H:i:s', strtotime('+30 days')),
                 'titulo' => $validado['titulo'],
-                'ano' => $validado['ano'],
+                'ano' => $validado['ano_modelo'],
+                ...VeiculoDados::campos($validado, $dados['opcionais'] ?? []),
                 'preco' => $validado['preco'],
                 'cor' => $validado['cor'],
                 'descricao' => $validado['descricao'],
-                'defeitos' => $validado['defeitos'] ?? null,
                 'debitos_pendentes' => $validado['debitos_pendentes'] ?? null,
                 'situacao_documentacao' => $validado['situacao_documentacao'],
                 'status' => 'ativo',
@@ -484,20 +487,22 @@ class AnunciosController extends BaseController
         if ($republicar && $this->request->getPost('confirmar') !== '1') return $erroEdicao('confirmar', 'Confirme a republicação.');
         $regras = [
             'titulo' => 'required|max_length[150]',
-            'ano' => 'required|integer|greater_than_equal_to[1900]|less_than_equal_to[' . (date('Y') + 1) . ']',
             'preco' => 'required|numeric|greater_than[0]|less_than_equal_to[9999999999.99]',
             'cor' => 'required|max_length[50]',
             'descricao' => 'required',
-            'defeitos' => 'permit_empty',
             'debitos_pendentes' => 'permit_empty',
             'situacao_documentacao' => 'required|in_list[regular,pendente]',
             'cidade_id' => 'required|is_not_unique[cidades.codigo_ibge]',
             'contato' => 'required|max_length[30]',
         ];
+        $regras += VeiculoDados::regras();
         if (! $this->validateData($dados, $regras)) {
             return redirect()->to($urlEdicao)->withInput()->with('erros', $this->validator->getErrors());
         }
         $validado = $this->validator->getValidated();
+        if ($erroVeiculo = VeiculoDados::erroComplementar($dados)) {
+            return redirect()->back()->withInput()->with('erros', ['veiculo' => $erroVeiculo]);
+        }
         $midiaModel = new MidiaModel();
         $midias = $midiaModel->where('anuncio_id', $id)->orderBy('ordem','ASC')->orderBy('id','ASC')->findAll();
         $fotosAtuais = [];
@@ -561,11 +566,11 @@ class AnunciosController extends BaseController
             }
             $campos = [
                 'titulo' => $validado['titulo'],
-                'ano' => $validado['ano'],
+                'ano' => $validado['ano_modelo'],
+                ...VeiculoDados::campos($validado, $dados['opcionais'] ?? []),
                 'preco' => $validado['preco'],
                 'cor' => $validado['cor'],
                 'descricao' => $validado['descricao'],
-                'defeitos' => $validado['defeitos'] ?? null,
                 'debitos_pendentes' => $validado['debitos_pendentes'] ?? null,
                 'situacao_documentacao' => $validado['situacao_documentacao'],
                 'cidade_id' => $validado['cidade_id'],

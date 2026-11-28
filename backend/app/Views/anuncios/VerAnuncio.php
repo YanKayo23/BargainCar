@@ -212,10 +212,23 @@ $situacao = $situacoes[$situacaoOriginal]
                     R$ <?= number_format($preco, 2, ',', '.') ?>
                 </div>
 
+                <?php
+                $dadosVeiculo = [
+                    'Fabricante' => $anuncio['fabricante'] ?? null,
+                    'Modelo' => $anuncio['modelo'] ?? null,
+                    'Versão' => $anuncio['versao'] ?? null,
+                    'Ano de fabricação' => $anuncio['ano_fabricacao'] ?? null,
+                    'Ano do modelo' => $anuncio['ano_modelo'] ?? $anuncio['ano'],
+                    'Quilometragem' => isset($anuncio['quilometragem']) ? number_format((float) $anuncio['quilometragem'], 0, ',', '.') . ' km' : null,
+                    'Combustível' => \App\Libraries\VeiculoDados::COMBUSTIVEIS[$anuncio['combustivel'] ?? ''] ?? null,
+                    'Câmbio' => \App\Libraries\VeiculoDados::CAMBIOS[$anuncio['cambio'] ?? ''] ?? null,
+                ];
+                foreach ($dadosVeiculo as $rotulo => $valor): ?>
                 <div class="linha-informacao">
-                    <span>Ano</span>
-                    <strong><?= esc($anuncio['ano']) ?></strong>
+                    <span><?= esc($rotulo) ?></span>
+                    <strong><?= esc($valor !== null && $valor !== '' ? (string) $valor : 'Não informado') ?></strong>
                 </div>
+                <?php endforeach; ?>
 
                 <div class="linha-informacao">
                     <span>Cor</span>
@@ -335,16 +348,17 @@ $situacao = $situacoes[$situacaoOriginal]
                 </p>
             </div>
 
-            <div class="detalhe">
-                <h3>Defeitos</h3>
-
-                <p>
-                    <?= nl2br(esc(
-                        $anuncio['defeitos']
-                            ?: 'Nenhum defeito informado.'
-                    )) ?>
-                </p>
-            </div>
+            <?php $opcionaisVeiculo = \App\Libraries\VeiculoDados::opcionaisSelecionados($anuncio['opcionais'] ?? null); ?>
+            <?php if ($opcionaisVeiculo !== []): ?>
+                <div class="detalhe">
+                    <h3>Opcionais e equipamentos</h3>
+                    <ul>
+                        <?php foreach ($opcionaisVeiculo as $opcional): ?>
+                            <li><?= esc(\App\Libraries\VeiculoDados::OPCIONAIS[$opcional]) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
 
             <div class="detalhe">
                 <h3>Débitos pendentes</h3>

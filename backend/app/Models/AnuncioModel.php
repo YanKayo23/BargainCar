@@ -20,6 +20,8 @@ class AnuncioModel extends Model
         'data_expiracao',
         'titulo',
         'ano',
+        'ano_fabricacao', 'ano_modelo', 'quilometragem', 'combustivel',
+        'cambio', 'fabricante', 'modelo', 'versao', 'opcionais',
         'preco',
         'cor',
         'descricao',

@@ -28,7 +28,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
     <title><?= $republicar ? 'Republicar' : 'Editar' ?> anúncio | BargainCar</title>
 
-    <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-veiculo">
     <link rel="stylesheet" href="<?= base_url('css/EditarAnuncio.css') ?>">
 </head>
 
@@ -37,7 +37,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 <?= view('layouts/Navbar') ?>
 <main class="pagina-criar-anuncio">
 
-    <a class="voltar" href="<?= esc($urlRetorno, 'attr') ?>">← Voltar</a>
+    <a class="voltar" data-voltar href="<?= esc($urlRetorno, 'attr') ?>">← Voltar</a>
     <div class="cabecalho-pagina">
         <h1><?= $republicar ? 'Republicar anúncio' : 'Editar anúncio' ?></h1>
 
@@ -107,39 +107,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
                         >
                     </div>
 
-                    <div class="linha-campos">
-
-                        <div class="campo">
-                            <label for="ano">Ano *</label>
-
-                            <input
-                                type="number"
-                                id="ano"
-                                name="ano"
-                                value="<?= esc(old('ano', $anuncio['ano'] ?? ''), 'attr') ?>"
-                                min="1900"
-                                max="2100"
-                                placeholder="2020"
-                                required
-                            >
-                        </div>
-
-                        <div class="campo">
-                            <label for="preco">Preço (R$) *</label>
-
-                            <input
-                                type="number"
-                                id="preco"
-                                name="preco"
-                                value="<?= esc(old('preco', $anuncio['preco'] ?? ''), 'attr') ?>"
-                                min="0.01"
-                                step="0.01"
-                                placeholder="45000.00"
-                                required
-                            >
-                        </div>
-
-                    </div>
+                    <?= view('anuncios/CamposVeiculo', ['veiculo' => $anuncio]) ?>
 
                     <div class="campo">
                         <label for="cor">Cor *</label>
@@ -167,18 +135,6 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
                         ><?= esc(old('descricao', $anuncio['descricao'] ?? '')) ?></textarea>
                     </div>
 
-                    <div class="campo">
-                        <label for="defeitos">
-                            Defeitos conhecidos
-                        </label>
-
-                        <textarea
-                            id="defeitos"
-                            name="defeitos"
-                            rows="3"
-                            placeholder="Informe os defeitos conhecidos."
-                        ><?= esc(old('defeitos', $anuncio['defeitos'] ?? '')) ?></textarea>
-                    </div>
 
                     <div class="campo">
                         <label for="debitos_pendentes">
@@ -383,6 +339,8 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 </main>
 
 <script src="<?= base_url('js/EditarAnuncio.js') ?>"></script>
+
+<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128"></script>
 
 </body>
 </html>
