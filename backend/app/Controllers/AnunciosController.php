@@ -8,6 +8,7 @@ use App\Models\LojaModel;
 use App\Models\MidiaModel;
 use App\Models\UsuarioModel;
 use App\Libraries\VeiculoDados;
+use App\Services\FotoCodec;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -19,7 +20,7 @@ use Throwable;
 class AnunciosController extends BaseController
 {
     private const MIN_FOTOS = 3;
-    private const MAX_FOTOS = 5;
+    private const MAX_FOTOS = 10;
     private const MAX_FOTO_BYTES = 5 * 1024 * 1024;
     private const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
@@ -102,7 +103,7 @@ class AnunciosController extends BaseController
 
         $fotos = $this->request->getFileMultiple('fotos') ?? [];
         if (count($fotos) < self::MIN_FOTOS || count($fotos) > self::MAX_FOTOS) {
-            return $this->erro('fotos', 'Envie no mínimo 3 e no máximo 5 fotos.');
+            return $this->erro('fotos', 'Envie no mínimo 3 e no máximo 10 fotos.');
         }
 
         $mimesFotos = [
@@ -184,9 +185,7 @@ class AnunciosController extends BaseController
             }
 
             foreach ($fotos as $indice => $foto) {
-                $extensao = $mimesFotos[$foto->getMimeType()];
-                $nome = bin2hex(random_bytes(16)) . '.' . $extensao;
-                $foto->move($pastaAnuncio, $nome);
+                $nome = (new FotoCodec())->salvar($foto, $pastaAnuncio);
                 if (! is_file($pastaAnuncio . $nome)) {
                     throw new RuntimeException('Falha ao armazenar uma foto.');
                 }
@@ -530,7 +529,7 @@ class AnunciosController extends BaseController
         ));
         $quantidadeFinal = count($fotosAtuais) - count($idsRemover) + count($fotosNovas);
         if ($quantidadeFinal < self::MIN_FOTOS || $quantidadeFinal > self::MAX_FOTOS) {
-            return $erroEdicao('fotos', 'O anúncio deve permanecer com 3 a 5 fotos.');
+            return $erroEdicao('fotos', 'O anúncio deve permanecer com 3 a 10 fotos.');
         }
         $mimesFotos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
         foreach ($fotosNovas as $foto) {
@@ -617,8 +616,7 @@ class AnunciosController extends BaseController
             }
             }
             foreach ($fotosNovas as $foto) {
-                $nome = bin2hex(random_bytes(16)) . '.' . $mimesFotos[$foto->getMimeType()];
-                $foto->move($pastaAnuncio, $nome);
+                $nome = (new FotoCodec())->salvar($foto, $pastaAnuncio);
                 $caminho = $pastaAnuncio . $nome;
                 $novosArquivos[] = $caminho;
                 if (! is_file($caminho) || ! $midiaModel->insert([
@@ -741,7 +739,7 @@ class AnunciosController extends BaseController
         try {
             $a = $this->bloquearHistorico($db, $a, 'restaurar');
             $fotos = (new MidiaModel())->where('anuncio_id',$id)->where('tipo','foto')->findAll();
-            if (count($fotos) < 3 || count($fotos) > 5) throw new RuntimeException('Quantidade de fotos inválida.');
+            if (count($fotos) < 3 || count($fotos) > self::MAX_FOTOS) throw new RuntimeException('Quantidade de fotos inválida.');
             foreach ($fotos as $foto) $this->arquivoHistorico($foto, $id);
             $agora = time();
             if (strtotime($a['data_expiracao']) <= $agora) throw new RuntimeException('Prazo encerrado.');

@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const MB = 1024 * 1024;
 
     const MIN_FOTOS = 3;
-    const MAX_FOTOS = 5;
+    const MAX_FOTOS = 10;
 
     const MAX_TAMANHO_FOTO = 5 * MB;
     const MAX_TAMANHO_VIDEO = 50 * MB;
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             return (
                 'O anúncio deve ficar com no mínimo 3 ' +
-                'e no máximo 5 fotografias.'
+                'e no máximo 10 fotografias.'
             );
         }
 
@@ -311,43 +311,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================
 
     function atualizarFotos() {
-
-        const total = quantidadeFinal();
-
-        contador.textContent =
-            `${total} foto(s) após salvar ` +
-            '(mínimo 3, máximo 5).';
-
-        preview.replaceChildren();
-
-        Array.from(inputFotos.files).forEach(foto => {
-
-            if (!tiposFotosPermitidos.includes(foto.type)) {
-                return;
-            }
-
-            const imagem = document.createElement('img');
-
-            imagem.className = 'preview-foto';
-            imagem.alt = `Nova foto: ${foto.name}`;
-
-            const urlTemporaria = URL.createObjectURL(foto);
-
-            imagem.onload = () => {
-                URL.revokeObjectURL(urlTemporaria);
-            };
-
-            imagem.onerror = () => {
-                URL.revokeObjectURL(urlTemporaria);
-            };
-
-            imagem.src = urlTemporaria;
-
-            preview.appendChild(imagem);
-        });
+        contador.textContent = validarFotos()
+            || quantidadeFinal() + ' foto(s) após salvar (mínimo 3, máximo 10).';
     }
 
-    inputFotos.addEventListener('change', atualizarFotos);
+    new window.FotosAnuncio(inputFotos, preview, atualizarFotos);
 
     form.querySelectorAll(
         'input[name="remover_fotos[]"]'

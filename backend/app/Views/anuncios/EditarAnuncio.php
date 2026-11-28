@@ -28,7 +28,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
     <title><?= $republicar ? 'Republicar' : 'Editar' ?> anúncio | BargainCar</title>
 
-    <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-veiculo">
+    <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-fotos10">
     <link rel="stylesheet" href="<?= base_url('css/EditarAnuncio.css') ?>">
 </head>
 
@@ -206,8 +206,9 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
                         <label for="fotos">Adicionar novas fotos (opcional)</label>
                         <input type="file" id="fotos" name="fotos[]"
                             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
-                        <p class="ajuda">Mantenha de 3 a 5 fotos no total. JPG, PNG ou WebP; até 5 MB por foto.</p>
+                        <p class="ajuda">Mantenha de 3 a 10 fotos no total. JPG, PNG ou WebP; até 5 MB por foto.</p>
                         <p id="contadorFotos" aria-live="polite"></p>
+                        <p class="ajuda">Você pode adicionar fotos em etapas e remover cada uma antes de salvar. As fotos serão otimizadas automaticamente.</p>
                         <div id="previewFotos" class="preview-fotos"></div>
                     </div>
 
@@ -338,7 +339,8 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
 </main>
 
-<script src="<?= base_url('js/EditarAnuncio.js') ?>"></script>
+<script src="<?= base_url('js/FotosAnuncio.js') ?>?v=20261128-fotos10"></script>
+<script src="<?= base_url('js/EditarAnuncio.js') ?>?v=20261128-fotos10"></script>
 
 <script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128-2"></script>
 

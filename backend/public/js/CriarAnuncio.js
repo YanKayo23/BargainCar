@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const MB = 1024 * 1024;
 
     const MIN_FOTOS = 3;
-    const MAX_FOTOS = 5;
+    const MAX_FOTOS = 10;
 
     const MAX_TAMANHO_FOTO = 5 * MB;
     const MAX_TAMANHO_VIDEO = 50 * MB;
@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fotos.length < MIN_FOTOS ||
             fotos.length > MAX_FOTOS
         ) {
-            return 'Selecione de 3 a 5 fotos do veículo.';
+            return 'Selecione de 3 a 10 fotos do veículo.';
         }
 
         for (const foto of fotos) {
@@ -341,60 +341,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // PRÉ-VISUALIZAÇÃO DAS FOTOS
     // =========================================
 
-    function atualizarPreviewFotos() {
-
-        const fotos = Array.from(inputFotos.files);
-
-        previewFotos.replaceChildren();
-
-        if (fotos.length === 0) {
-
-            contadorFotos.textContent =
-                'Nenhuma foto selecionada.';
-
-            return;
-        }
-
-        contadorFotos.textContent =
-            `${fotos.length} foto(s) selecionada(s).`;
-
-        fotos.forEach(foto => {
-
-            if (!tiposFotosPermitidos.includes(foto.type)) {
-                return;
-            }
-
-            const imagem = document.createElement('img');
-
-            imagem.alt = `Prévia de ${foto.name}`;
-            imagem.className = 'preview-foto';
-
-            const urlTemporaria = URL.createObjectURL(foto);
-
-            imagem.onload = () => {
-                URL.revokeObjectURL(urlTemporaria);
-            };
-
-            imagem.onerror = () => {
-                URL.revokeObjectURL(urlTemporaria);
-            };
-
-            imagem.src = urlTemporaria;
-
-            previewFotos.appendChild(imagem);
-        });
+    function atualizarContadorFotos() {
+        const quantidade = inputFotos.files.length;
+        contadorFotos.textContent = quantidade === 0
+            ? 'Nenhuma foto selecionada.'
+            : (validarFotos() || quantidade + ' foto(s) selecionada(s), de um máximo de 10.');
     }
 
-    inputFotos.addEventListener('change', () => {
-
-        atualizarPreviewFotos();
-
-        const erro = validarFotos();
-
-        if (erro) {
-            contadorFotos.textContent = erro;
-        }
-    });
+    new window.FotosAnuncio(inputFotos, previewFotos, atualizarContadorFotos);
+    atualizarContadorFotos();
 
     // =========================================
     // VALIDAÇÃO DO VÍDEO
