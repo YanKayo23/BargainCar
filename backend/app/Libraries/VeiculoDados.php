@@ -5,13 +5,11 @@ namespace App\Libraries;
 class VeiculoDados
 {
     public const COMBUSTIVEIS = [
-        'flex' => 'Flex (gasolina / etanol)', 'gasolina' => 'Gasolina',
-        'etanol' => 'Etanol', 'diesel' => 'Diesel', 'eletrico' => 'Elétrico',
-        'hibrido' => 'Híbrido', 'gnv' => 'GNV', 'outro' => 'Outro',
+        'flex' => 'Flex', 'gasolina' => 'Gasolina',
+        'diesel' => 'Diesel', 'eletrico' => 'Elétrico',
     ];
     public const CAMBIOS = [
         'manual' => 'Manual', 'automatico' => 'Automático',
-        'automatizado' => 'Automatizado', 'cvt' => 'CVT', 'outro' => 'Outro',
     ];
     public const OPCIONAIS = [
         'ar_condicionado' => 'Ar-condicionado', 'direcao_hidraulica' => 'Direção hidráulica',
@@ -34,8 +32,8 @@ class VeiculoDados
     public static function regras(): array
     {
         return [
-            'ano_fabricacao' => 'required|integer|greater_than_equal_to[1900]|less_than_equal_to[' . date('Y') . ']',
-            'ano_modelo' => 'required|integer|greater_than_equal_to[1900]|less_than_equal_to[' . (date('Y') + 1) . ']',
+            'ano_fabricacao' => 'required|regex_match[/^[0-9]{4}$/]|integer|greater_than_equal_to[1900]|less_than_equal_to[' . date('Y') . ']',
+            'ano_modelo' => 'required|regex_match[/^[0-9]{4}$/]|integer|greater_than_equal_to[1900]|less_than_equal_to[' . (date('Y') + 1) . ']',
             'quilometragem' => 'required|integer|greater_than_equal_to[0]|less_than_equal_to[4294967295]',
             'combustivel' => 'required|in_list[' . implode(',', array_keys(self::COMBUSTIVEIS)) . ']',
             'cambio' => 'required|in_list[' . implode(',', array_keys(self::CAMBIOS)) . ']',

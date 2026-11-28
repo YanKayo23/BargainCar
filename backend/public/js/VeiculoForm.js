@@ -13,10 +13,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const modelo = document.getElementById('ano_modelo');
     if (!fabricacao || !modelo) return;
     const validarAnos = () => {
-        modelo.setCustomValidity(fabricacao.value && modelo.value && Number(modelo.value) < Number(fabricacao.value)
-            ? 'O ano do modelo deve ser igual ou posterior ao ano de fabricação.' : '');
+        [fabricacao, modelo].forEach(campo => {
+            campo.setCustomValidity(campo.value && !/^[0-9]{4}$/.test(campo.value)
+                ? 'Informe um ano com exatamente 4 dígitos.' : '');
+        });
+        if (/^[0-9]{4}$/.test(fabricacao.value) && /^[0-9]{4}$/.test(modelo.value)
+            && Number(modelo.value) < Number(fabricacao.value)) {
+            modelo.setCustomValidity('O ano do modelo deve ser igual ou posterior ao ano de fabricação.');
+        }
     };
-    fabricacao.addEventListener('change', validarAnos);
-    modelo.addEventListener('change', validarAnos);
+    fabricacao.addEventListener('input', validarAnos);
+    modelo.addEventListener('input', validarAnos);
     validarAnos();
 });

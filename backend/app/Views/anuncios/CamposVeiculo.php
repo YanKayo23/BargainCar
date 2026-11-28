@@ -34,12 +34,11 @@ $selecionados = is_array($selecionados) ? $selecionados : [];
         <?php $valorAno = (string) old($campo, $veiculo[$campo] ?? ($campo === 'ano_modelo' ? ($veiculo['ano'] ?? '') : '')); ?>
         <div class="campo">
             <label for="<?= $campo ?>"><?= $rotulo ?> *</label>
-            <select id="<?= $campo ?>" name="<?= $campo ?>" required>
-                <option value="">Selecione</option>
-                <?php for ($ano = (int) date('Y') + ($campo === 'ano_modelo' ? 1 : 0); $ano >= 1900; $ano--): ?>
-                    <option value="<?= $ano ?>" <?= $valorAno === (string) $ano ? 'selected' : '' ?>><?= $ano ?></option>
-                <?php endfor; ?>
-            </select>
+            <input type="number" id="<?= $campo ?>" name="<?= $campo ?>" required
+                   min="1900" max="<?= (int) date('Y') + ($campo === 'ano_modelo' ? 1 : 0) ?>"
+                   step="1" inputmode="numeric" placeholder="AAAA"
+                   value="<?= esc($valorAno, 'attr') ?>" aria-describedby="<?= $campo ?>-ajuda">
+            <small class="ajuda" id="<?= $campo ?>-ajuda">Informe os 4 dígitos do ano.</small>
         </div>
     <?php endforeach; ?>
 </div>

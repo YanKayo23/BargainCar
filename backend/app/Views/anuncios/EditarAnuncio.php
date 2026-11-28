@@ -340,7 +340,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
 <script src="<?= base_url('js/EditarAnuncio.js') ?>"></script>
 
-<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128"></script>
+<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128-2"></script>
 
 </body>
 </html>

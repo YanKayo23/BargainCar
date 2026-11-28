@@ -442,7 +442,7 @@ $sucesso = session('sucesso');
 
 <script src="<?= base_url('js/CriarAnuncio.js') ?>"></script>
 
-<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128"></script>
+<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128-2"></script>
 
 </body>
 </html>
