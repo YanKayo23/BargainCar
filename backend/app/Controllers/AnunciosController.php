@@ -21,7 +21,7 @@ class AnunciosController extends BaseController
 {
     private const MIN_FOTOS = 3;
     private const MAX_FOTOS = 10;
-    private const MAX_FOTO_BYTES = 5 * 1024 * 1024;
+    private const MAX_FOTO_BYTES = 10 * 1024 * 1024;
     private const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
     public function criar(): string|RedirectResponse
@@ -117,7 +117,7 @@ class AnunciosController extends BaseController
                 return $this->erro('fotos', 'Não foi possível receber a foto ' . ($indice + 1) . '.');
             }
             if ($foto->getSize() > self::MAX_FOTO_BYTES) {
-                return $this->erro('fotos', 'Cada foto deve ter no máximo 5 MB.');
+                return $this->erro('fotos', 'Cada foto deve ter no máximo 10 MB.');
             }
             if (! isset($mimesFotos[$foto->getMimeType()])) {
                 return $this->erro('fotos', 'As fotos devem ser JPG, PNG ou WebP.');
@@ -538,7 +538,7 @@ class AnunciosController extends BaseController
                 || ! isset($mimesFotos[$foto->getMimeType()])
                 || @getimagesize($foto->getTempName()) === false
             ) {
-                return $erroEdicao('fotos', 'Foto inválida. Use JPG, PNG ou WebP, com até 5 MB por foto.');
+                return $erroEdicao('fotos', 'Foto inválida. Use JPG, PNG ou WebP, com até 10 MB por foto.');
             }
         }
         $videoNovo = $this->request->getFile('video');

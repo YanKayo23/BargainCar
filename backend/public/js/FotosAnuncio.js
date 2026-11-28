@@ -43,7 +43,7 @@
             this.fotos.forEach((foto, indice) => {
                 const cartao = document.createElement('figure');
                 cartao.className = 'foto-selecionada';
-                if (['image/jpeg', 'image/png', 'image/webp'].includes(foto.type) && foto.size > 0 && foto.size <= 5 * 1024 * 1024) {
+                if (['image/jpeg', 'image/png', 'image/webp'].includes(foto.type) && foto.size > 0 && foto.size <= 10 * 1024 * 1024) {
                     const imagem = document.createElement('img');
                     imagem.className = 'preview-foto';
                     imagem.alt = `Prévia da foto ${indice + 1}: ${foto.name}`;

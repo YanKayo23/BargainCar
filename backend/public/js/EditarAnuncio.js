@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const MIN_FOTOS = 3;
     const MAX_FOTOS = 10;
 
-    const MAX_TAMANHO_FOTO = 5 * MB;
+    const MAX_TAMANHO_FOTO = 10 * MB;
     const MAX_TAMANHO_VIDEO = 50 * MB;
 
     const tiposFotosPermitidos = [
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 return (
                     `A foto "${foto.name}" ultrapassa ` +
-                    'o limite de 5 MB.'
+                    'o limite de 10 MB.'
                 );
             }
         }

@@ -78,7 +78,7 @@ $sucesso = session('sucesso');
 
     <link
         rel="stylesheet"
-        href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-fotos10"
+        href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-fotos10mb"
     >
 </head>
 
@@ -262,7 +262,7 @@ $sucesso = session('sucesso');
                         <p class="ajuda">
                             Selecione de 3 a 10 fotos.
                             Formatos JPG, PNG ou WebP.
-                            Máximo de 5 MB por foto.
+                            Máximo de 10 MB por foto.
                         </p>
 
                         <p class="ajuda">Adicione fotos em etapas e use Remover para excluir uma seleção. As fotos serão otimizadas automaticamente.</p>
@@ -442,8 +442,8 @@ $sucesso = session('sucesso');
 
 </main>
 
-<script src="<?= base_url('js/FotosAnuncio.js') ?>?v=20261128-fotos10"></script>
-<script src="<?= base_url('js/CriarAnuncio.js') ?>?v=20261128-fotos10"></script>
+<script src="<?= base_url('js/FotosAnuncio.js') ?>?v=20261128-fotos10mb"></script>
+<script src="<?= base_url('js/CriarAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 
 <script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128-2"></script>
 

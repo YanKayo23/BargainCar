@@ -10,14 +10,14 @@ class FotoCodec
 {
     private const LADO_MAXIMO = 1920;
     private const QUALIDADE_WEBP = 82;
-    private const BYTES_MAXIMOS = 5 * 1024 * 1024;
+    private const BYTES_MAXIMOS = 10 * 1024 * 1024;
 
     public function salvar(UploadedFile $foto, string $diretorio): string
     {
         $arquivo = $foto->getTempName();
         $dimensoes = @getimagesize($arquivo);
         if (! $foto->isValid() || ! $dimensoes || $foto->getSize() <= 0 || $foto->getSize() > self::BYTES_MAXIMOS) {
-            throw new RuntimeException('Foto inválida ou maior que 5 MB.');
+            throw new RuntimeException('Foto inválida ou maior que 10 MB.');
         }
         [$largura, $altura] = $dimensoes;
         $escala = min(1, self::LADO_MAXIMO / max($largura, $altura));
