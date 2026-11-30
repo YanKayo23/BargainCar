@@ -11,12 +11,12 @@ $selecionados = is_array($selecionados) ? $selecionados : [];
 <div class="linha-campos">
     <div class="campo">
         <label for="fabricante">Fabricante *</label>
-        <input id="fabricante" name="fabricante" list="fabricantes-veiculo" maxlength="80" required
+        <input id="fabricante" name="fabricante" list="fabricantes-veiculo" data-lista-veiculo aria-describedby="fabricante-ajuda" maxlength="80" required
                value="<?= esc(old('fabricante', $veiculo['fabricante'] ?? ''), 'attr') ?>" placeholder="Ex.: Chevrolet">
         <datalist id="fabricantes-veiculo">
             <?php foreach (VeiculoDados::FABRICANTES as $marca): ?><option value="<?= esc($marca, 'attr') ?>"><?php endforeach; ?>
         </datalist>
-        <small class="ajuda">Escolha uma sugestão ou informe outro fabricante.</small>
+        <small class="ajuda" id="fabricante-ajuda">Escolha uma sugestão ou informe outro fabricante.</small>
     </div>
     <div class="campo">
         <label for="modelo">Modelo *</label>
@@ -59,7 +59,7 @@ $selecionados = is_array($selecionados) ? $selecionados : [];
     <?php foreach (['combustivel' => ['Tipo de combustível', VeiculoDados::COMBUSTIVEIS], 'cambio' => ['Câmbio', VeiculoDados::CAMBIOS]] as $campo => [$rotulo, $opcoes]): ?>
         <div class="campo">
             <label for="<?= $campo ?>"><?= $rotulo ?> *</label>
-            <select id="<?= $campo ?>" name="<?= $campo ?>" required>
+            <select id="<?= $campo ?>" name="<?= $campo ?>" data-lista-veiculo required>
                 <option value="">Selecione</option>
                 <?php foreach ($opcoes as $valor => $texto): ?>
                     <option value="<?= $valor ?>" <?= old($campo, $veiculo[$campo] ?? '') === $valor ? 'selected' : '' ?>><?= esc($texto) ?></option>
