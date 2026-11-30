@@ -78,7 +78,7 @@ $sucesso = session('sucesso');
 
     <link
         rel="stylesheet"
-        href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-fotos10mb"
+        href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261130-listas"
     >
 </head>
 
@@ -215,6 +215,7 @@ $sucesso = session('sucesso');
                         <select
                             id="situacao_documentacao"
                             name="situacao_documentacao"
+                            data-lista-veiculo
                             required
                         >
                             <option value="">
@@ -445,7 +446,7 @@ $sucesso = session('sucesso');
 <script src="<?= base_url('js/FotosAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 <script src="<?= base_url('js/CriarAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 
-<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128-2"></script>
+<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261130-listas"></script>
 
 </body>
 </html>
