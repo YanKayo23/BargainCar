@@ -80,8 +80,10 @@ $nomeCidade = $cidade ? $cidade['nome'] . ' - ' . $cidade['uf'] : '';
                         <span class="el-ajuda">Selecione uma cidade da lista para confirmar.</span>
                     </div>
                     <div class="el-campo el-largo">
-                        <label for="contato">Contato da loja</label>
-                        <input id="contato" name="contato" type="text" maxlength="30" required value="<?= esc(old('contato', $loja['contato'] ?? ''), 'attr') ?>">
+                        <label for="contato">Contato comercial da loja</label>
+                        <input id="contato" name="contato" type="text" maxlength="30" required
+                            aria-describedby="el-ajuda-contato" value="<?= esc(old('contato', $loja['contato'] ?? ''), 'attr') ?>">
+                        <span class="el-ajuda" id="el-ajuda-contato">Este contato aparece no perfil público da loja.</span>
                     </div>
                     <div class="el-campo el-largo">
                         <label for="cnpj">CNPJ (somente consulta)</label>
