@@ -1,4 +1,8 @@
 <?php
+/** @var array{id: int|string, nome: string, foto_perfil: string|null, data_cadastro: string|null} $usuario */
+/** @var list<array{id: int|string, titulo: string, preco: float|string, ano: int|string, cor: string}> $anuncios */
+/** @var array<int, int|string> $fotos */
+/** @var array{id: int|string, nome_empresa: string}|null $lojaAtiva */
 $nome = $usuario['nome'];
 $inicial = mb_strtoupper(mb_substr($nome, 0, 1));
 $cadastro = !empty($usuario['data_cadastro']) ? new DateTimeImmutable($usuario['data_cadastro']) : null;
@@ -25,10 +29,22 @@ $cadastro = !empty($usuario['data_cadastro']) ? new DateTimeImmutable($usuario['
         <div class="vu-dados">
             <h1><?= esc($nome) ?></h1>
             <p>Pessoa física</p>
+            <?php if (!$lojaAtiva): ?>
+                <p>Sem loja ativa</p>
+            <?php endif; ?>
             <p><?= $cadastro ? 'Na plataforma desde ' . esc($cadastro->format('m/Y')) : 'Usuário BargainCar' ?></p>
         </div>
         <div class="vu-total"><strong><?= count($anuncios) ?></strong><span>Anúncios disponíveis</span></div>
     </section>
+    <?php if ($lojaAtiva): ?>
+        <section class="vu-painel vu-identidade vu-anuncios" aria-labelledby="vu-loja-titulo">
+            <div class="vu-dados">
+                <h2 id="vu-loja-titulo">Loja ativa</h2>
+                <p><?= esc($lojaAtiva['nome_empresa']) ?></p>
+            </div>
+            <a class="vu-ver" href="<?= (string) esc(site_url('lojas/' . (int) $lojaAtiva['id']), 'attr') ?>">Ver perfil da loja</a>
+        </section>
+    <?php endif; ?>
     <section class="vu-painel vu-anuncios">
         <h2>Anúncios do usuário</h2>
         <p>Confira os veículos anunciados por este usuário.</p>
