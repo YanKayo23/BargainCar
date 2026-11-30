@@ -7,6 +7,7 @@ use App\Models\AnuncioModel;
 use App\Models\CidadeModel;
 use App\Models\MidiaModel;
 use App\Models\UsuarioModel;
+use App\Services\NegociacaoService;
 
 class HomeController extends BaseController
 {
@@ -14,6 +15,8 @@ class HomeController extends BaseController
 
     public function index(): string
     {
+        $sessao = session();
+        $usuarioId = (int) $sessao->get('usuario_id');
         $cidadeModel = new CidadeModel();
         $cidade = null;
         $erro = null;
@@ -30,7 +33,6 @@ class HomeController extends BaseController
             }
         } else {
             // Para usuários autenticados, usa a cidade padrão cadastrada.
-            $usuarioId = session()->get('usuario_id');
             if ($usuarioId) {
                 $usuario = (new UsuarioModel())->find($usuarioId);
                 if ($usuario && ! empty($usuario['cidade_id'])) {
@@ -109,7 +111,12 @@ class HomeController extends BaseController
             }
         }
 
+        $negociacoes = new NegociacaoService(db_connect());
+        $this->response->setHeader('Cache-Control', 'private, no-store');
+
         return view('Home', [
+            'comprasPendentes' => $negociacoes->comprasPendentes($sessao),
+            'vendasPendentes' => $negociacoes->vendasPendentes($usuarioId),
             'cidade' => $cidade,
             'erro' => $erro,
             'anuncios' => $anuncios,

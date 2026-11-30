@@ -129,6 +129,9 @@ $routes->post('anuncios/(:num)/republicar', 'AnunciosController::republicar/$1',
 // Perfis públicos e favoritos
 $routes->get('lojas/(:num)', 'VerPerfilLojaController::index/$1');
 $routes->get('usuarios/(:num)', 'VerPerfilUsuarioController::index/$1');
+$routes->post('anuncios/(:num)/whatsapp', 'AnunciosController::conversarWhatsapp/$1');
+$routes->post('contatos-whatsapp/(:num)/responder-compra', 'AnunciosController::responderCompra/$1');
+$routes->post('anuncios/(:num)/responder-venda', 'AnunciosController::responderVenda/$1', ['filter' => 'auth']);
 $routes->get('favoritos', 'FavoritosController::index', ['filter'=>'auth']);
 $routes->get('favoritos/estado', 'FavoritosController::estado');
 $routes->post('anuncios/(:num)/favoritar', 'FavoritosController::alternar/$1', ['filter'=>'csrf']);

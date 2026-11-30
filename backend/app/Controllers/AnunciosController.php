@@ -9,6 +9,7 @@ use App\Models\MidiaModel;
 use App\Models\UsuarioModel;
 use App\Libraries\VeiculoDados;
 use App\Services\FotoCodec;
+use App\Services\NegociacaoService;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -239,11 +240,11 @@ class AnunciosController extends BaseController
         }
     }
 
-    public function ver(int $id): string
+    private function anuncioPublico(int $id): array
     {
         $anuncio = (new AnuncioModel())->find($id);
         if (
-            ! $anuncio || !in_array($anuncio['status'], ['ativo','pendente'], true)
+            ! $anuncio || !in_array($anuncio['status'], ['ativo', 'pendente'], true)
             || !empty($anuncio['motivo_indisponibilidade'])
             || empty($anuncio['data_expiracao'])
             || strtotime($anuncio['data_expiracao']) <= time()
@@ -251,26 +252,24 @@ class AnunciosController extends BaseController
             throw PageNotFoundException::forPageNotFound('Anúncio não encontrado ou indisponível.');
         }
 
-        $nomeAnunciante = 'Anunciante';
-        $perfilId = null;
-
         if ($anuncio['tipo_anunciante'] === 'loja') {
-            $loja = ! empty($anuncio['loja_id'])
-                ? (new LojaModel())->where('id', $anuncio['loja_id'])
-                ->where('usuario_id', $anuncio['usuario_id'])->first()
+            $perfil = !empty($anuncio['loja_id'])
+                ? (new LojaModel())->select('id, nome_empresa AS nome, foto_perfil')
+                    ->where('usuario_id', $anuncio['usuario_id'])->find($anuncio['loja_id'])
                 : null;
-            if (! $loja) {
+            if (!$perfil) {
                 throw PageNotFoundException::forPageNotFound('Este anúncio não está disponível.');
             }
-            $nomeAnunciante = $loja['nome_empresa'];
-            $perfilId = (int) $loja['id'];
         } else {
-            $usuario = (new UsuarioModel())->find($anuncio['usuario_id']);
-            if ($usuario) {
-                $nomeAnunciante = $usuario['nome'];
-                $perfilId = (int) $usuario['id'];
-            }
+            $perfil = (new UsuarioModel())->select('id, nome, foto_perfil')->find($anuncio['usuario_id']);
         }
+
+        return [$anuncio, $perfil];
+    }
+
+    public function ver(int $id): string
+    {
+        [$anuncio, $perfil] = $this->anuncioPublico($id);
 
         $midias = (new MidiaModel())
             ->where('anuncio_id', $id)
@@ -293,9 +292,48 @@ class AnunciosController extends BaseController
             'cidade' => (new CidadeModel())->find($anuncio['cidade_id']),
             'fotos' => $fotos,
             'video' => $video,
-            'nomeAnunciante' => $nomeAnunciante,
-            'perfilId' => $perfilId,
+            'nomeAnunciante' => $perfil['nome'] ?? 'Anunciante',
+            'fotoAnunciante' => $perfil['foto_perfil'] ?? null,
+            'perfilId' => isset($perfil['id']) ? (int) $perfil['id'] : null,
+            'temWhatsapp' => NegociacaoService::urlWhatsapp((string) $anuncio['contato']) !== null,
         ]);
+    }
+
+    public function conversarWhatsapp(int $id): RedirectResponse
+    {
+        [$anuncio] = $this->anuncioPublico($id);
+        $url = NegociacaoService::urlWhatsapp((string) $anuncio['contato']);
+        if ($url === null) {
+            throw PageNotFoundException::forPageNotFound('WhatsApp indisponível para este anúncio.');
+        }
+
+        (new NegociacaoService(db_connect()))->registrarContato($id, (int) $anuncio['usuario_id'], session());
+
+        return redirect()->to($url)->setStatusCode(303);
+    }
+
+    public function responderCompra(int $id): RedirectResponse
+    {
+        $resposta = $this->request->getPost('resposta');
+        if (in_array($resposta, ['sim', 'nao'], true)) {
+            (new NegociacaoService(db_connect()))->responderCompra($id, $resposta === 'sim', session());
+        }
+
+        return redirect()->to(site_url('/'));
+    }
+
+    public function responderVenda(int $id): RedirectResponse
+    {
+        $resposta = $this->request->getPost('resposta');
+        if (in_array($resposta, ['sim', 'nao'], true)) {
+            (new NegociacaoService(db_connect()))->responderVenda(
+                $id,
+                (int) session()->get('usuario_id'),
+                $resposta === 'sim'
+            );
+        }
+
+        return redirect()->to(site_url('/'));
     }
 
     public function exibirMidia(int $anuncioId, int $midiaId): ResponseInterface

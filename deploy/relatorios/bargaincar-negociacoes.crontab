@@ -1,0 +1,4 @@
+# Instale a linha abaixo com crontab -e na conta que executa o BargainCar.
+# Substitua os caminhos absolutos do PHP e da pasta backend, se necessario.
+# O cron usa o fuso do servidor. 00:15 corresponde a Sao Paulo quando esse for o fuso do cron.
+15 0 * * * cd '/srv/BargainCar/backend' && '/usr/bin/php' spark negociacoes:exportar >> 'writable/negociacoes-exportacao.log' 2>&1

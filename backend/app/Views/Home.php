@@ -2,6 +2,8 @@
 /** @var array|null $cidade */
 /** @var array $anuncios */
 /** @var string|null $erro */
+/** @var list<array{id: int|string, titulo: string}> $comprasPendentes */
+/** @var list<array{id: int|string, titulo: string}> $vendasPendentes */
 $cidade = $cidade ?? null;
 $anuncios = $anuncios ?? [];
 $erro = $erro ?? null;
@@ -12,7 +14,7 @@ $erro = $erro ?? null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Início | BargainCar</title>
-    <link rel="stylesheet" href="<?= base_url('css/Home.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/Home.css') ?>?v=negociacoes">
     <script src="<?= base_url('js/Home.js') ?>" defer></script>
     <link rel="stylesheet" href="<?= base_url('css/Favoritos.css') ?>">
     <script defer src="<?= base_url('js/Favoritos.js') ?>"></script>
@@ -26,6 +28,36 @@ $erro = $erro ?? null;
         <?php endif; ?>
         <?php if ($mensagem = session()->getFlashdata('erro')): ?>
             <div class="home-mensagem home-erro" role="alert"><?= esc($mensagem) ?></div>
+        <?php endif; ?>
+
+        <?php if ($comprasPendentes || $vendasPendentes): ?>
+            <section class="home-regiao home-negociacoes" aria-labelledby="home-negociacoes-titulo">
+                <div class="home-secao-cabecalho">
+                    <h2 id="home-negociacoes-titulo">Acompanhamento de negociações</h2>
+                </div>
+                <?php foreach ($comprasPendentes as $compra): ?>
+                    <form class="home-negociacao" method="post"
+                          action="<?= site_url('contatos-whatsapp/' . (int) $compra['id'] . '/responder-compra') ?>">
+                        <?= csrf_field() ?>
+                        <p>Você comprou o veículo do anúncio <strong><?= esc($compra['titulo']) ?></strong>?</p>
+                        <div class="home-negociacao-acoes">
+                            <button type="submit" name="resposta" value="sim">Sim, comprei</button>
+                            <button type="submit" name="resposta" value="nao">Não comprei</button>
+                        </div>
+                    </form>
+                <?php endforeach; ?>
+                <?php foreach ($vendasPendentes as $venda): ?>
+                    <form class="home-negociacao" method="post"
+                          action="<?= site_url('anuncios/' . (int) $venda['id'] . '/responder-venda') ?>">
+                        <?= csrf_field() ?>
+                        <p>O veículo do seu anúncio <strong><?= esc($venda['titulo']) ?></strong> já foi vendido?</p>
+                        <div class="home-negociacao-acoes">
+                            <button type="submit" name="resposta" value="sim">Sim, vendi</button>
+                            <button type="submit" name="resposta" value="nao">Ainda não</button>
+                        </div>
+                    </form>
+                <?php endforeach; ?>
+            </section>
         <?php endif; ?>
 
         <section class="home-hero">

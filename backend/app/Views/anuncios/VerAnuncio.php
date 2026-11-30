@@ -7,6 +7,8 @@
  * @var array|null $video
  * @var string $nomeAnunciante
  * @var int|null $perfilId
+ * @var string|null $fotoAnunciante
+ * @var bool $temWhatsapp
  */
 
 $titulo = (string) ($anuncio['titulo'] ?? '');
@@ -29,18 +31,6 @@ if (! empty($cidade['uf'])) {
 }
 
 $contato = (string) ($anuncio['contato'] ?? '');
-$numeros = preg_replace('/\D/', '', $contato);
-
-$whatsapp = null;
-
-if (strlen($numeros) === 11) {
-    $whatsapp = '55' . $numeros;
-} elseif (
-    strlen($numeros) === 13
-    && str_starts_with($numeros, '55')
-) {
-    $whatsapp = $numeros;
-}
 
 // Monta a galeria.
 $midias = [];
@@ -101,7 +91,7 @@ $situacao = $situacoes[$situacaoOriginal]
 
     <link
         rel="stylesheet"
-        href="<?= base_url('css/VerAnuncio.css') ?>">
+        href="<?= base_url('css/VerAnuncio.css') ?>?v=negociacoes">
     <link rel="stylesheet" href="<?= base_url('css/Favoritos.css') ?>">
     <script defer src="<?= base_url('js/Favoritos.js') ?>"></script>
 </head>
@@ -250,12 +240,12 @@ $situacao = $situacoes[$situacaoOriginal]
 
                     <a class="perfil-anunciante" style="text-decoration:none;color:inherit" href="<?= site_url(($ehLoja ? 'lojas/' : 'usuarios/') . (int)$perfilId) ?>">
 
-                        <div class="foto-anunciante">
-
-                            <span>
-                                <?= esc($inicial) ?>
-                            </span>
-
+                        <div class="foto-anunciante" aria-hidden="true">
+                            <?php if ($fotoAnunciante): ?>
+                                <img src="<?= (string) esc(base_url($fotoAnunciante), 'attr') ?>" alt="">
+                            <?php else: ?>
+                                <span><?= esc($inicial) ?></span>
+                            <?php endif; ?>
                         </div>
 
                         <div class="dados-anunciante">
@@ -306,15 +296,13 @@ $situacao = $situacoes[$situacaoOriginal]
                             <?= esc($contato) ?>
                         </strong>
 
-                        <?php if ($whatsapp): ?>
+                        <?php if ($temWhatsapp): ?>
 
-                            <a
-                                href="https://wa.me/<?= esc($whatsapp, 'attr') ?>"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="botao botao-whatsapp">
-                                Conversar no WhatsApp
-                            </a>
+                            <form method="post" target="_blank" rel="noopener"
+                                  action="<?= site_url('anuncios/' . $anuncioId . '/whatsapp') ?>">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="botao botao-whatsapp">Conversar no WhatsApp</button>
+                            </form>
 
                         <?php endif; ?>
 

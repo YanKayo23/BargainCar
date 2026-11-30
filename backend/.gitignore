@@ -54,6 +54,9 @@ Vagrantfile
 /writable/logs/*
 !/writable/logs/index.html
 
+/writable/negociacoes-diarias.csv
+/writable/negociacoes-exportacao.log
+
 /writable/session/*
 !/writable/session/index.html
 

@@ -325,6 +325,7 @@ body {
     align-items: center;
     justify-content: center;
     flex: 0 0 48px;
+    overflow: hidden;
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -332,6 +333,12 @@ body {
     color: #1769d2;
     font-size: 21px;
     font-weight: bold;
+}
+
+.foto-anunciante img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .dados-anunciante {
@@ -434,6 +441,7 @@ body {
 
 .botao-whatsapp {
     display: block;
+    width: 100%;
     background: #188b4a;
     color: #fff;
     border: none;
