@@ -420,3 +420,9 @@ select:focus,
     color: #1769d2;
     font-weight: 600;
 }
+
+@media (min-width: 851px) {
+    #formCriarAnuncio .conteudo-anuncio {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+}
