@@ -15,6 +15,7 @@ const formulario = document.getElementById('form-loja');
 
 const previaNome = document.getElementById('previa-nome');
 const previaCidade = document.getElementById('previa-cidade');
+const previaContato = document.getElementById('previa-contato');
 const previaInicial = document.getElementById('previa-inicial');
 
 let controlador = null;
@@ -35,7 +36,7 @@ campoCidade.addEventListener('input', async () => {
     campoCidade.setCustomValidity('');
     limparResultados();
 
-    previaCidade.textContent = termo || 'Cidade da loja';
+    previaCidade.textContent = termo || 'Ainda não informada';
 
     if (controlador) {
         controlador.abort();
@@ -132,6 +133,41 @@ function atualizarPreviaNome() {
 
 campoNome.addEventListener('input', atualizarPreviaNome);
 
+formulario.querySelectorAll('input[type="file"][data-previa]').forEach(campo => {
+    const imagem = document.getElementById(campo.dataset.previa);
+    const placeholder = document.getElementById(campo.dataset.placeholder);
+    const formatos = ['image/jpeg', 'image/png', 'image/webp'];
+    let urlPrevia = null;
+
+    campo.addEventListener('change', () => {
+        if (urlPrevia) {
+            URL.revokeObjectURL(urlPrevia);
+            urlPrevia = null;
+        }
+
+        const arquivo = campo.files[0];
+        const invalido = arquivo && (
+            arquivo.size > 5 * 1024 * 1024 || (arquivo.type && !formatos.includes(arquivo.type))
+        );
+
+        campo.setCustomValidity(invalido ? 'Escolha uma imagem JPG, PNG ou WebP de até 5 MB.' : '');
+
+        if (arquivo && !invalido) {
+            urlPrevia = URL.createObjectURL(arquivo);
+            imagem.src = urlPrevia;
+        } else {
+            imagem.removeAttribute('src');
+        }
+
+        imagem.hidden = !urlPrevia;
+        placeholder.hidden = Boolean(urlPrevia);
+
+        if (invalido) {
+            campo.reportValidity();
+        }
+    });
+});
+
 /* ========================================
    MÁSCARA DO CNPJ
 ======================================== */
@@ -177,9 +213,12 @@ function formatarContato(valor) {
     return `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
 }
 
-campoContato.addEventListener('input', () => {
+function atualizarPreviaContato() {
     campoContato.value = formatarContato(campoContato.value);
-});
+    previaContato.textContent = campoContato.value || 'Ainda não informado';
+}
+
+campoContato.addEventListener('input', atualizarPreviaContato);
 
 /* ========================================
    VALIDAÇÃO ANTES DO ENVIO
@@ -208,7 +247,7 @@ formulario.addEventListener('submit', evento => {
 atualizarPreviaNome();
 
 previaCidade.textContent =
-    campoCidade.value.trim() || 'Cidade da loja';
+    campoCidade.value.trim() || 'Ainda não informada';
 
 campoCnpj.value = formatarCnpj(campoCnpj.value);
-campoContato.value = formatarContato(campoContato.value);
+atualizarPreviaContato();
