@@ -3,6 +3,10 @@
 /** @var array|null $cidade */
 /** @var array $fotos */
 /** @var array|null $video */
+/** @var string $urlRetorno */
+/** @var string $origem */
+$urlRetornoEscapada = (string) esc($urlRetorno, 'attr');
+$origemEscapada = (string) esc($origem, 'attr');
 $republicar = $republicar ?? false;
 $erros = session('erros') ?? [];
 $erroGeral = session('erro');
@@ -28,7 +32,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
     <title><?= $republicar ? 'Republicar' : 'Editar' ?> anúncio | BargainCar</title>
 
-    <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261128-fotos10mb">
+    <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261130-listas">
     <link rel="stylesheet" href="<?= base_url('css/EditarAnuncio.css') ?>">
 </head>
 
@@ -37,7 +41,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 <?= view('layouts/Navbar') ?>
 <main class="pagina-criar-anuncio">
 
-    <a class="voltar" data-voltar href="<?= esc($urlRetorno, 'attr') ?>">← Voltar</a>
+    <a class="voltar" data-voltar href="<?= $urlRetornoEscapada ?>">← Voltar</a>
     <div class="cabecalho-pagina">
         <h1><?= $republicar ? 'Republicar anúncio' : 'Editar anúncio' ?></h1>
 
@@ -81,7 +85,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
     >
 
         <?= csrf_field() ?>
-        <input type="hidden" name="origem" value="<?= esc($origem, 'attr') ?>">
+        <input type="hidden" name="origem" value="<?= $origemEscapada ?>">
 
         <div class="conteudo-anuncio">
 
@@ -157,6 +161,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
                         <select
                             id="situacao_documentacao"
                             name="situacao_documentacao"
+                            data-lista-veiculo
                             required
                         >
                             <option value="">
@@ -327,7 +332,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
                     >
                         <?= $republicar ? 'Republicar anúncio' : 'Salvar alterações' ?>
                     </button>
-                    <a class="voltar" href="<?= esc($urlRetorno, 'attr') ?>">Cancelar</a>
+                    <a class="voltar" href="<?= $urlRetornoEscapada ?>">Cancelar</a>
 
                 </section>
 
@@ -342,7 +347,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 <script src="<?= base_url('js/FotosAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 <script src="<?= base_url('js/EditarAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 
-<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261128-2"></script>
+<script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261130-listas"></script>
 
 </body>
 </html>
