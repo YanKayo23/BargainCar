@@ -60,6 +60,8 @@ if (
 $erros = session('erros') ?? [];
 $erroGeral = session('erro');
 $sucesso = session('sucesso');
+$urlRetorno = site_url(session('modo_perfil') === 'loja' ? 'perfil-loja' : 'meu-perfil');
+$urlRetornoEscapada = (string) esc($urlRetorno, 'attr');
 
 ?>
 
@@ -86,7 +88,7 @@ $sucesso = session('sucesso');
 
 <main class="pagina-criar-anuncio">
 
-    <a class="voltar" data-voltar href="<?= site_url(session('modo_perfil') === 'loja' ? 'perfil-loja' : 'meu-perfil') ?>">← Voltar</a>
+    <a class="voltar" data-voltar href="<?= $urlRetornoEscapada ?>">← Voltar</a>
 
     <div class="cabecalho-pagina">
         <h1>Criar anúncio</h1>
@@ -425,13 +427,16 @@ $sucesso = session('sucesso');
                         O anúncio terá validade de 30 dias.
                     </p>
 
-                    <button
-                        type="submit"
-                        id="botaoPublicar"
-                        class="botao-publicar"
-                    >
-                        Publicar anúncio
-                    </button>
+                    <div class="botoes">
+                        <a class="botao secundario" href="<?= $urlRetornoEscapada ?>">Cancelar</a>
+                        <button
+                            type="submit"
+                            id="botaoPublicar"
+                            class="botao-publicar"
+                        >
+                            Publicar anúncio
+                        </button>
+                    </div>
 
                 </section>
 
