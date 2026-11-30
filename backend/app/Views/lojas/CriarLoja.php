@@ -140,7 +140,7 @@
                         <div class="campo">
 
                             <label for="contato">
-                                Contato da loja
+                                Contato comercial da loja
                             </label>
 
                             <input
@@ -151,7 +151,9 @@
                                 inputmode="tel"
                                 placeholder="(00) 00000-0000"
                                 value="<?= esc(old('contato')) ?>"
+                                aria-describedby="ajuda-contato-loja"
                                 required>
+                            <small id="ajuda-contato-loja">Este contato aparece no perfil público da loja.</small>
 
                         </div>
 
@@ -228,7 +230,7 @@
                         <dd id="previa-cidade">Ainda não informada</dd>
                     </div>
                     <div>
-                        <dt>Contato <span class="opcional">(privado)</span></dt>
+                        <dt>Contato comercial</dt>
                         <dd id="previa-contato">Ainda não informado</dd>
                     </div>
                     <div>
@@ -247,8 +249,8 @@
 
             <p>
                 Você pode ter apenas uma loja ativa por vez.
-                O CNPJ e o contato da loja não serão exibidos
-                publicamente. Se excluir uma loja, poderá
+                O contato comercial aparece no perfil público da loja.
+                O CNPJ fica privado. Se excluir uma loja, poderá
                 criar outra ou reativar a anterior, desde que
                 não possua outra loja ativa.
             </p>
