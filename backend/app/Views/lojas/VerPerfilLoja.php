@@ -1,6 +1,8 @@
 <?php
 /** @var array $loja @var array $anuncios @var array $fotos */
 $nome = $loja['nome_empresa'];
+$cidade = !empty($loja['cidade_nome']) ? $loja['cidade_nome'] . ' - ' . $loja['cidade_uf'] : 'Não informada';
+$contato = trim((string) ($loja['contato'] ?? ''));
 $inicial = mb_strtoupper(mb_substr($nome, 0, 1));
 $cadastro = !empty($loja['data_cadastro']) ? new DateTimeImmutable($loja['data_cadastro']) : null;
 ?>
@@ -29,8 +31,19 @@ $cadastro = !empty($loja['data_cadastro']) ? new DateTimeImmutable($loja['data_c
 <img src="<?= esc(base_url($loja['foto_perfil']), 'attr') ?>" alt="Foto da loja">
 <?php else: ?><?= esc($inicial) ?><?php endif; ?>
 </div>
-<div><h1><?= esc($nome) ?></h1>
-<p><?= $cadastro ? 'Na plataforma desde ' . esc($cadastro->format('m/Y')) : 'Loja BargainCar' ?></p></div>
+<div>
+    <h1><?= esc($nome) ?></h1>
+    <p><strong>Cidade:</strong> <?= esc($cidade) ?></p>
+    <p><strong>Contato comercial:</strong> <?= esc($contato !== '' ? $contato : 'Não informado') ?></p>
+    <p>
+        <strong>Criada em:</strong>
+        <?php if ($cadastro): ?>
+            <time datetime="<?= $cadastro->format('Y-m-d') ?>"><?= $cadastro->format('d/m/Y') ?></time>
+        <?php else: ?>
+            Não informada
+        <?php endif; ?>
+    </p>
+</div>
 </div>
 </section>
 <section class="vp-painel vp-anuncios">
