@@ -10,7 +10,11 @@ class VerPerfilLojaController extends BaseController
 {
     public function index(int $id): string
     {
-        $loja = (new LojaModel())->select('id, usuario_id, nome_empresa, foto_perfil, foto_capa, data_cadastro')->find($id);
+        $loja = (new LojaModel())
+            ->select('lojas.id, lojas.usuario_id, lojas.nome_empresa, lojas.foto_perfil, lojas.foto_capa,
+                lojas.data_cadastro, lojas.contato, cidades.nome AS cidade_nome, cidades.uf AS cidade_uf')
+            ->join('cidades', 'cidades.codigo_ibge = lojas.cidade_id', 'left')
+            ->find($id);
         if (!$loja) {
             throw PageNotFoundException::forPageNotFound('Loja não encontrada ou indisponível.');
         }
