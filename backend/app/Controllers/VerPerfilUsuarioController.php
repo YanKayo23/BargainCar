@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\UsuarioModel;
+use App\Models\LojaModel;
 use App\Models\AnuncioModel;
 use App\Models\MidiaModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -16,6 +17,11 @@ class VerPerfilUsuarioController extends BaseController
         if (!$usuario) {
             throw PageNotFoundException::forPageNotFound('Usuário não encontrado.');
         }
+
+        $lojaAtiva = (new LojaModel())
+            ->select('id, nome_empresa')
+            ->where('usuario_id', $id)
+            ->first();
 
         $anuncios = (new AnuncioModel())
             ->select('id, titulo, preco, ano, cor')
@@ -38,6 +44,6 @@ class VerPerfilUsuarioController extends BaseController
             }
         }
         $this->response->setHeader('Cache-Control', 'private, no-store');
-        return view('usuarios/VerPerfilUsuario', compact('usuario', 'anuncios', 'fotos'));
+        return view('usuarios/VerPerfilUsuario', compact('usuario', 'lojaAtiva', 'anuncios', 'fotos'));
     }
 }
