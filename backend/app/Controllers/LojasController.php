@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\LojaModel;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\Database\Exceptions\DatabaseException;
+use RuntimeException;
 use Throwable;
 
 class LojasController extends BaseController
@@ -44,7 +45,8 @@ class LojasController extends BaseController
             return redirect()->to('/login');
         }
 
-        $lojaModel = new LojaModel();
+        $db = db_connect();
+        $lojaModel = new LojaModel($db);
 
         // Impede mais de uma loja ativa
         if ($lojaModel->where('usuario_id', $usuarioId)->first()) {
@@ -125,18 +127,84 @@ class LojasController extends BaseController
         $dadosValidados['usuario_id'] = $usuarioId;
         $dadosValidados['cnpj'] = $dados['cnpj'];
 
-        try {
-            $resultado = $lojaModel->insert($dadosValidados);
+        $formatos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $arquivos = [];
+        $erros = [];
+        foreach (['foto_perfil' => 'Foto de perfil', 'foto_capa' => 'Foto de fundo'] as $campo => $rotulo) {
+            $arquivo = $this->request->getFile($campo);
+            if ($arquivo === null || $arquivo->getError() === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
 
-            if ($resultado === false) {
-                return redirect()->back()
-                    ->withInput()
-                    ->with(
-                        'erros',
-                        $lojaModel->errors() ?: [
+            $tipo = $arquivo->isValid() ? $arquivo->getMimeType() : '';
+            if (!isset($formatos[$tipo]) || $arquivo->getSize() > 5 * 1024 * 1024
+                || (@getimagesize($arquivo->getTempName())['mime'] ?? null) !== $tipo) {
+                $erros[$campo] = $rotulo . ': envie uma imagem JPG, PNG ou WebP de até 5 MB.';
+                continue;
+            }
+
+            $arquivos[$campo] = [$arquivo, $formatos[$tipo]];
+        }
+
+        if ($erros) {
+            return redirect()->back()->withInput()->with('erros', $erros);
+        }
+
+        $novos = [];
+        $pastaCriada = null;
+        $confirmada = false;
+        try {
+            if (!$db->transException(true)->transBegin()) {
+                throw new RuntimeException('Não foi possível iniciar a transação.');
+            }
+            try {
+                $lojaId = $lojaModel->insert($dadosValidados);
+
+                if ($lojaId === false) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('erros', $lojaModel->errors() ?: [
                             'geral' => 'Não foi possível cadastrar a loja.',
-                        ]
-                    );
+                        ]);
+                }
+
+                if ($arquivos) {
+                    $prefixo = 'uploads/lojas/' . (int) $lojaId . '/';
+                    $pasta = FCPATH . $prefixo;
+                    if (!is_dir($pasta)) {
+                        if (!mkdir($pasta, 0755, true)) {
+                            throw new RuntimeException('Não foi possível criar a pasta de imagens.');
+                        }
+                        $pastaCriada = $pasta;
+                    }
+
+                    foreach ($arquivos as $campo => [$arquivo, $extensao]) {
+                        $nome = bin2hex(random_bytes(16)) . '.' . $extensao;
+                        if (!$arquivo->move($pasta, $nome)) {
+                            throw new RuntimeException('Não foi possível salvar uma imagem da loja.');
+                        }
+                        $novos[$campo] = $prefixo . $arquivo->getName();
+                    }
+
+                    if ($lojaModel->update($lojaId, $novos) === false) {
+                        throw new RuntimeException('Não foi possível vincular as imagens à loja.');
+                    }
+                }
+
+                if (!$db->transStatus() || !$db->transCommit()) {
+                    throw new RuntimeException('Não foi possível confirmar o cadastro.');
+                }
+                $confirmada = true;
+            } finally {
+                if (!$confirmada) {
+                    $db->transRollback();
+                    foreach ($novos as $caminho) {
+                        @unlink(FCPATH . $caminho);
+                    }
+                    if ($pastaCriada !== null) {
+                        @rmdir($pastaCriada);
+                    }
+                }
             }
         } catch (DatabaseException $e) {
             // Trata possíveis duplicidades sem mostrar SQL ao usuário
@@ -177,6 +245,11 @@ class LojasController extends BaseController
                     'erro',
                     'Não foi possível cadastrar a loja. Tente novamente.'
                 );
+        } catch (Throwable $e) {
+            log_message('error', 'Falha ao cadastrar loja: {erro}', ['erro' => $e->getMessage()]);
+
+            return redirect()->back()->withInput()
+                ->with('erro', 'Não foi possível cadastrar a loja. Selecione novamente as imagens.');
         }
 
         return redirect()->to('/')
