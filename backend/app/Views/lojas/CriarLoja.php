@@ -8,30 +8,12 @@
 
     <title>Criar minha loja - BargainCar</title>
 
-    <link rel="stylesheet" href="<?= base_url('css/CriarLoja.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/CriarLoja.css') ?>?v=previa-loja">
 </head>
 
-<body>
+<body class="criar-loja">
 
-    <header class="cabecalho">
-        <div class="cabecalho-conteudo">
-
-            <a href="<?= site_url('/') ?>" class="marca">
-                <span class="marca-icone" aria-hidden="true"></span>
-                <span>BargainCar</span>
-            </a>
-
-            <nav class="navegacao" aria-label="Navegação principal">
-                <a href="<?= site_url('/') ?>">Início</a>
-
-                <span class="perfil-atual">
-                    <span class="perfil-indicador"></span>
-                    Pessoa
-                </span>
-            </nav>
-
-        </div>
-    </header>
+    <?= view('layouts/Navbar') ?>
 
     <main class="pagina">
 
@@ -79,7 +61,8 @@
                 <form
                     id="form-loja"
                     action="<?= site_url('criar-loja') ?>"
-                    method="post">
+                    method="post"
+                    enctype="multipart/form-data">
 
                     <?= csrf_field() ?>
 
@@ -174,6 +157,26 @@
 
                     </div>
 
+                    <fieldset class="fotos-loja">
+                        <legend>Fotos da loja <span class="opcional">(opcionais)</span></legend>
+
+                        <p id="ajuda-fotos-loja">JPG, PNG ou WebP, até 5 MB por imagem.</p>
+
+                        <div class="campo">
+                            <label for="foto_perfil">Foto de perfil</label>
+                            <input type="file" id="foto_perfil" name="foto_perfil"
+                                accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-fotos-loja"
+                                data-previa="previa-foto-perfil" data-placeholder="previa-inicial">
+                        </div>
+
+                        <div class="campo">
+                            <label for="foto_capa">Foto de fundo (capa)</label>
+                            <input type="file" id="foto_capa" name="foto_capa"
+                                accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-fotos-loja"
+                                data-previa="previa-foto-capa" data-placeholder="previa-sem-capa">
+                        </div>
+                    </fieldset>
+
                     <div class="acoes">
 
                         <a
@@ -197,35 +200,42 @@
             <!-- PRÉ-VISUALIZAÇÃO -->
             <aside class="cartao previa-cartao">
 
-                <h2>Como sua loja aparece</h2>
+                <h2>Prévia da loja</h2>
 
                 <div class="previa-capa">
-                    <span class="capa-icone" aria-hidden="true">▧</span>
-                    <span>Foto de capa (depois)</span>
+                    <img id="previa-foto-capa" alt="Prévia da foto de fundo" hidden>
+                    <span id="previa-sem-capa">Foto de fundo</span>
                 </div>
 
                 <div class="previa-informacoes">
 
-                    <div class="previa-avatar" aria-hidden="true">
-                        <span id="previa-inicial">L</span>
+                    <div class="previa-avatar">
+                        <img id="previa-foto-perfil" alt="Prévia da foto de perfil" hidden>
+                        <span id="previa-inicial" aria-hidden="true">L</span>
                     </div>
 
                     <div class="previa-dados">
                         <h3 id="previa-nome">
                             Nome da empresa
                         </h3>
-
-                        <p id="previa-cidade">
-                            Cidade da loja
-                        </p>
                     </div>
 
                 </div>
 
-                <p class="previa-observacao">
-                    Você poderá colocar a foto de capa
-                    depois de criar a loja.
-                </p>
+                <dl class="previa-detalhes">
+                    <div>
+                        <dt>Cidade</dt>
+                        <dd id="previa-cidade">Ainda não informada</dd>
+                    </div>
+                    <div>
+                        <dt>Contato <span class="opcional">(privado)</span></dt>
+                        <dd id="previa-contato">Ainda não informado</dd>
+                    </div>
+                    <div>
+                        <dt>Criação prevista</dt>
+                        <dd><time datetime="<?= date('Y-m-d') ?>"><?= date('d/m/Y') ?></time></dd>
+                    </div>
+                </dl>
 
             </aside>
 
@@ -247,7 +257,7 @@
 
     </main>
 
-    <script src="<?= base_url('js/CriarLoja.js') ?>"></script>
+    <script src="<?= base_url('js/CriarLoja.js') ?>?v=previa-loja"></script>
 
 </body>
 </html>
