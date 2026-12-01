@@ -2,6 +2,7 @@
 /** @var array|null $cidade */
 /** @var array $anuncios */
 /** @var string|null $erro */
+/** @var list<array{id: int|string, titulo: string, data_expiracao: string}> $renovacoesPendentes */
 /** @var list<array{id: int|string, titulo: string}> $comprasPendentes */
 /** @var list<array{id: int|string, titulo: string}> $vendasPendentes */
 $cidade = $cidade ?? null;
@@ -28,6 +29,28 @@ $erro = $erro ?? null;
         <?php endif; ?>
         <?php if ($mensagem = session()->getFlashdata('erro')): ?>
             <div class="home-mensagem home-erro" role="alert"><?= esc($mensagem) ?></div>
+        <?php endif; ?>
+
+        <?php if ($renovacoesPendentes): ?>
+            <section class="home-regiao" aria-labelledby="home-renovacoes-titulo">
+                <div class="home-secao-cabecalho">
+                    <h2 id="home-renovacoes-titulo">Anúncios perto de vencer</h2>
+                </div>
+                <?php foreach ($renovacoesPendentes as $renovacao): ?>
+                    <form class="home-negociacao" method="post"
+                          action="<?= site_url('anuncios/' . (int) $renovacao['id'] . '/renovar') ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="prazo" value="<?= strtotime($renovacao['data_expiracao']) ?>">
+                        <p><strong><?= esc($renovacao['titulo']) ?></strong>
+                            vence em <?= esc(\App\Services\RenovacaoService::prazoLocal($renovacao['data_expiracao'])) ?>
+                            (horário de Brasília). Quer renovar por mais 30 dias?</p>
+                        <div class="home-negociacao-acoes">
+                            <button type="submit" name="resposta" value="sim">Renovar por 30 dias</button>
+                            <button type="submit" name="resposta" value="nao">Deixar expirar</button>
+                        </div>
+                    </form>
+                <?php endforeach; ?>
+            </section>
         <?php endif; ?>
 
         <?php if ($comprasPendentes || $vendasPendentes): ?>

@@ -8,6 +8,7 @@ use App\Models\CidadeModel;
 use App\Models\MidiaModel;
 use App\Models\UsuarioModel;
 use App\Services\NegociacaoService;
+use App\Services\RenovacaoService;
 
 class HomeController extends BaseController
 {
@@ -115,6 +116,7 @@ class HomeController extends BaseController
         $this->response->setHeader('Cache-Control', 'private, no-store');
 
         return view('Home', [
+            'renovacoesPendentes' => (new RenovacaoService(db_connect()))->pendentes($usuarioId),
             'comprasPendentes' => $negociacoes->comprasPendentes($sessao),
             'vendasPendentes' => $negociacoes->vendasPendentes($usuarioId),
             'cidade' => $cidade,

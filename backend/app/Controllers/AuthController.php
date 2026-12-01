@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\UsuarioModel;
+use App\Services\RenovacaoService;
 use CodeIgniter\HTTP\RedirectResponse;
 
 class AuthController extends BaseController
@@ -116,7 +117,11 @@ class AuthController extends BaseController
             'logado' => true,
         ]);
 
-        return redirect()->to('/')
+        $retornoRenovacao = session()->get('retorno_renovacao');
+        session()->remove('retorno_renovacao');
+        $destino = is_array($retornoRenovacao) ? RenovacaoService::urlResposta(...$retornoRenovacao) : '/';
+
+        return redirect()->to($destino)
             ->with('sucesso', 'Login realizado com sucesso!');
     }
 

@@ -1,0 +1,3 @@
+# Adicione ao crontab do usuário que executa o BargainCar.
+# Substitua os caminhos absolutos do PHP e da pasta backend.
+*/15 * * * * cd '/srv/BargainCar/backend' && '/usr/bin/php' spark anuncios:processar-renovacoes >> 'writable/logs/renovacoes-cron.log' 2>&1

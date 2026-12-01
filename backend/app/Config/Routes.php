@@ -123,6 +123,8 @@ $routes->get('anuncios/(:num)/midias-historico/(:num)', 'AnunciosController::exi
 
 $routes->post('anuncios/(:num)/marcar-vendido', 'AnunciosController::marcarVendido/$1', ['filter' => 'auth']);
 $routes->post('anuncios/(:num)/apagar-definitivamente', 'AnunciosController::apagarDefinitivamente/$1', ['filter' => 'auth']);
+$routes->get('anuncios/(:num)/renovar/(:num)/(:segment)', 'RenovacoesController::confirmar/$1/$2/$3');
+$routes->post('anuncios/(:num)/renovar', 'RenovacoesController::responder/$1', ['filter' => 'auth']);
 $routes->post('anuncios/(:num)/restaurar', 'AnunciosController::restaurar/$1', ['filter'=>'auth']);
 $routes->get('anuncios/(:num)/republicar', 'AnunciosController::prepararRepublicacao/$1', ['filter'=>'auth']);
 $routes->post('anuncios/(:num)/republicar/preparar', 'AnunciosController::prepararRepublicacao/$1', ['filter'=>'auth']);
