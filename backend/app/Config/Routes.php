@@ -22,6 +22,11 @@ $routes->post('cadastro', 'UsuariosController::salvar');
 $routes->get('login', 'AuthController::login');
 // Processamento do login
 $routes->post('login', 'AuthController::autenticar');
+$routes->get('esqueci-senha', 'RecuperacaoSenhaController::formulario');
+$routes->post('esqueci-senha', 'RecuperacaoSenhaController::solicitar');
+$routes->get('redefinir-senha/(:segment)', 'RecuperacaoSenhaController::abrirLink/$1');
+$routes->get('redefinir-senha', 'RecuperacaoSenhaController::formularioRedefinir');
+$routes->post('redefinir-senha', 'RecuperacaoSenhaController::redefinir');
 
 $routes->post('logout', 'AuthController::sair');
 

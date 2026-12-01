@@ -236,6 +236,10 @@
             </div>
         <?php endif; ?>
 
+        <?php if ($avisoSenha = session()->getFlashdata('senha_redefinida')): ?>
+            <p role="status"><?= esc($avisoSenha) ?></p>
+        <?php endif; ?>
+
         <form action="<?= site_url('login') ?>"
               method="post">
 
