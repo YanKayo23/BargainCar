@@ -51,7 +51,7 @@ $mensagemErro = session()->getFlashdata('erro');
 
     <link
         rel="stylesheet"
-        href="<?= base_url('css/MeuPerfil.css') ?>"
+        href="<?= base_url('css/MeuPerfil.css') ?>?v=botao-editar"
     >
 
     <script
@@ -502,6 +502,7 @@ $mensagemErro = session()->getFlashdata('erro');
                                 <div class="perfil-anuncio-acoes anuncio-acoes">
 
                                     <a
+                                        class="anuncio-acao"
                                         href="<?= site_url(
                                             'anuncios/'
                                             . $anuncio['id']

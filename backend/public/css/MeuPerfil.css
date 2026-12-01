@@ -354,15 +354,14 @@ body {
 .perfil-anuncio-acoes {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 18px;
     margin-top: 20px;
 }
 
-.perfil-anuncio-acoes a,
-.perfil-anuncio-acoes span {
-    color: #1769d2;
-    font-size: 13px;
-    font-weight: bold;
+.perfil-anuncio-acoes a.anuncio-acao {
+    display: inline-flex;
+    align-items: center;
     text-decoration: none;
 }
 
@@ -396,6 +395,8 @@ body {
 
 .perfil-anuncio-acoes span {
     color: #8893a2;
+    font-size: 13px;
+    font-weight: bold;
     cursor: default;
 }
 
