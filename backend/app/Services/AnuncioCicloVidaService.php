@@ -5,11 +5,20 @@ class AnuncioCicloVidaService
 {
     public static function situacao(array $a): ?string
     {
-        if (($a['motivo_indisponibilidade'] ?? null) === 'moderacao') return 'moderacao';
+        $motivo = $a['motivo_indisponibilidade'] ?? null;
+        if (in_array($motivo, ['moderacao', 'vendido', 'exclusao_definitiva'], true)) {
+            return $motivo;
+        }
         if ($a['status'] === 'expirado' || strtotime($a['data_expiracao']) <= time()) return 'expirado';
         if (!empty($a['deleted_at']) || !empty($a['motivo_indisponibilidade'])) return 'excluido';
         return null;
     }
+    public static function podeApagar(array $a): bool
+    {
+        return !empty($a['deleted_at'])
+            && in_array($a['motivo_indisponibilidade'] ?? null, ['exclusao_vendedor', 'exclusao_loja'], true);
+    }
+
     public static function acao(array $a): ?string
     {
         $motivo = $a['motivo_indisponibilidade'] ?? null;

@@ -451,7 +451,9 @@ class AnunciosController extends BaseController
     public function exibirMidiaHistorico(int $anuncioId, int $midiaId): ResponseInterface
     {
         $anuncio = $this->anuncioHistorico($anuncioId, false);
-        if (!$anuncio) return $this->response->setStatusCode(404);
+        if (!$anuncio || Ciclo::situacao($anuncio) === 'exclusao_definitiva') {
+            return $this->response->setStatusCode(404);
+        }
         return $this->servirMidiaArmazenada($anuncioId, $midiaId);
     }
 
@@ -726,7 +728,7 @@ class AnunciosController extends BaseController
 
         $anuncio = $this->anuncioGerenciavel($id, $usuarioId);
 
-        if (! $anuncio) {
+        if (!$anuncio || $this->request->getPost('confirmar') !== '1') {
             return redirect()->to('/meu-perfil')
                 ->with('erro', 'Anúncio não encontrado ou acesso não permitido.');
         }
@@ -742,6 +744,112 @@ class AnunciosController extends BaseController
     }
 
 
+    public function marcarVendido(int $id): RedirectResponse
+    {
+        return $this->encerrarAnuncio($id, false);
+    }
+
+    public function apagarDefinitivamente(int $id): RedirectResponse
+    {
+        return $this->encerrarAnuncio($id, true);
+    }
+
+    private function encerrarAnuncio(int $id, bool $apagar): RedirectResponse
+    {
+        $anuncio = $apagar
+            ? $this->anuncioHistorico($id)
+            : $this->anuncioGerenciavel($id, (int) session()->get('usuario_id'));
+        if (!$anuncio || $this->request->getPost('confirmar') !== '1') {
+            return redirect()->to(site_url('meu-perfil'))->with('erro', 'Operação não permitida.');
+        }
+
+        $destino = $this->perfilDoAnuncio($anuncio);
+        $db = db_connect();
+        $pasta = WRITEPATH . 'uploads/anuncios/' . $id;
+        $quarentena = null;
+        try {
+            if (!$db->transBegin()) {
+                throw new RuntimeException('Não foi possível iniciar a operação.');
+            }
+            $atual = $this->bloquearAnuncioProprio($db, $anuncio);
+            $permitido = $apagar ? Ciclo::podeApagar($atual) : Ciclo::situacao($atual) === null;
+            if (!$permitido) {
+                throw new RuntimeException('Situação do anúncio incompatível com a operação.');
+            }
+
+            $dados = [
+                'deleted_at' => date('Y-m-d H:i:s'),
+                'motivo_indisponibilidade' => $apagar ? 'exclusao_definitiva' : 'vendido',
+            ];
+            if ($apagar) {
+                $quarentena = $this->separarMidiasParaExclusao($pasta);
+                $db->table('midias')->where('anuncio_id', $id)->delete();
+                $db->table('perguntas')->where('anuncio_id', $id)->delete();
+                // Preserva título, preço e datas para o registro no histórico.
+                $dados += [
+                    'contato' => '', 'descricao' => '', 'cor' => '', 'situacao_documentacao' => '',
+                    'defeitos' => null, 'debitos_pendentes' => null, 'fabricante' => null,
+                    'modelo' => null, 'versao' => null, 'opcionais' => null, 'quilometragem' => null,
+                    'combustivel' => null, 'cambio' => null, 'ano_fabricacao' => null, 'ano_modelo' => null,
+                ];
+            } else {
+                (new NegociacaoService($db))->responderVenda($id, (int) $atual['usuario_id'], true, false);
+            }
+
+            $db->table('anuncios')->where('id', $id)->update($dados);
+            if ($db->affectedRows() !== 1 || !$db->transStatus() || !$db->transCommit()) {
+                throw new RuntimeException('Não foi possível confirmar a operação.');
+            }
+        } catch (Throwable $e) {
+            $db->transRollback();
+            if ($quarentena !== null && !@rename($quarentena, $pasta)) {
+                log_message('error', 'Não foi possível devolver as mídias do anúncio ' . $id . ' ao diretório original.');
+            }
+            log_message('error', 'Erro ao encerrar anúncio ' . $id . ': ' . $e->getMessage());
+
+            return redirect()->to($destino)->with('erro', 'Não foi possível concluir a operação.');
+        }
+
+        if ($quarentena !== null) {
+            foreach (new \FilesystemIterator($quarentena) as $arquivo) {
+                if (!@unlink($arquivo->getPathname())) {
+                    log_message('error', 'Não foi possível remover uma mídia do anúncio ' . $id . '.');
+                }
+            }
+            if (!@rmdir($quarentena)) {
+                return redirect()->to($destino)->with('erro', 'O anúncio foi encerrado, mas alguns arquivos não puderam ser removidos do armazenamento.');
+            }
+        }
+
+        return redirect()->to($destino)->with(
+            'sucesso',
+            $apagar ? 'Anúncio apagado definitivamente. O registro continua no histórico.' : 'Venda registrada e anúncio movido para o histórico.'
+        );
+    }
+
+    private function separarMidiasParaExclusao(string $pasta): ?string
+    {
+        if (is_link($pasta)) {
+            throw new RuntimeException('Diretório de mídias inválido.');
+        }
+        if (!is_dir($pasta)) {
+            return null;
+        }
+
+        foreach (new \FilesystemIterator($pasta) as $arquivo) {
+            if ($arquivo->isDir() && !$arquivo->isLink()) {
+                throw new RuntimeException('Diretório de mídias contém uma pasta inesperada.');
+            }
+        }
+
+        $quarentena = $pasta . '-exclusao-' . bin2hex(random_bytes(8));
+        if (!@rename($pasta, $quarentena)) {
+            throw new RuntimeException('Não foi possível separar as mídias para exclusão.');
+        }
+
+        return $quarentena;
+    }
+
     private function anuncioHistorico(int $id, bool $lojaAtiva = true): ?array
     {
         $uid = (int)session()->get('usuario_id');
@@ -756,14 +864,21 @@ class AnunciosController extends BaseController
         return $a;
     }
 
-    private function bloquearHistorico($db, array $a, string $acao): array
+    private function bloquearAnuncioProprio($db, array $a): array
     {
         if ($a['tipo_anunciante'] === 'loja') {
             $loja = $db->query('SELECT id FROM lojas WHERE id = ? AND usuario_id = ? AND deleted_at IS NULL FOR UPDATE', [$a['loja_id'], $a['usuario_id']])->getRowArray();
             if (!$loja) throw new RuntimeException('Loja indisponível.');
         }
         $atual = $db->query('SELECT * FROM anuncios WHERE id = ? AND usuario_id = ? FOR UPDATE', [$a['id'], $a['usuario_id']])->getRowArray();
-        if (!$atual || Ciclo::acao($atual) !== $acao) throw new RuntimeException('Anúncio indisponível.');
+        if (!$atual) throw new RuntimeException('Anúncio indisponível.');
+        return $atual;
+    }
+
+    private function bloquearHistorico($db, array $a, string $acao): array
+    {
+        $atual = $this->bloquearAnuncioProprio($db, $a);
+        if (Ciclo::acao($atual) !== $acao) throw new RuntimeException('Anúncio indisponível.');
         return $atual;
     }
 

@@ -31,7 +31,10 @@ $erros = session()->getFlashdata('erros') ?? [];
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= esc($nome) ?> | BargainCar</title>
   <link rel="stylesheet" href="<?= base_url('css/PerfilLoja.css') ?>">
-  <script src="<?= base_url('js/PerfilLoja.js') ?>" defer></script>
+  <script src="<?= base_url('js/PerfilLoja.js') ?>?v=encerrar-anuncios" defer></script>
+
+    <link rel="stylesheet" href="<?= base_url('css/ConfirmarAcao.css') ?>">
+    <script src="<?= base_url('js/ConfirmarAcao.js') ?>" defer></script>
 </head>
 <body>
 <?= view('layouts/Navbar') ?>
@@ -82,65 +85,45 @@ $erros = session()->getFlashdata('erros') ?? [];
     <?php if (!$anuncios): ?><div class="pl-vazio">Esta loja ainda não possui anúncios.</div><?php else: ?>
     <div class="pl-grid">
       <?php foreach ($anuncios as $anuncio): ?>
-      <?php $visivel = empty($anuncio['deleted_at']) && in_array($anuncio['status'], ['ativo', 'pendente'], true) && !empty($anuncio['data_expiracao']) && strtotime($anuncio['data_expiracao']) > time(); ?>
-      <article class="pl-anuncio">
+      <article class="pl-anuncio anuncio-navegavel">
+        <a class="anuncio-link" href="<?= site_url('anuncios/' . (int) $anuncio['id']) ?>"
+           aria-labelledby="anuncio-titulo-<?= (int) $anuncio['id'] ?>"></a>
         <div class="pl-foto"><?php if (!empty($anuncio['foto_id'])): ?><img loading="lazy" src="<?= site_url('anuncios/' . $anuncio['id'] . '/midias-edicao/' . $anuncio['foto_id']) ?>" alt="Foto de <?= esc($anuncio['titulo'], 'attr') ?>"><?php else: ?><span>Sem foto disponível</span><?php endif; ?></div>
-        <div class="pl-card-conteudo"><span class="pl-status"><?= esc($visivel ? ucfirst($anuncio['status']) : 'Indisponível') ?></span><h3><?= esc($anuncio['titulo']) ?></h3><strong>R$ <?= number_format((float)$anuncio['preco'], 2, ',', '.') ?></strong><p><?= esc($anuncio['ano']) ?> · <?= esc($anuncio['cor']) ?></p>
-        <?php if ($visivel && $anuncio['status'] === 'ativo'): ?><a class="pl-ver" href="<?= site_url('anuncios/' . $anuncio['id']) ?>">Ver anúncio</a><?php else: ?><span class="pl-ver pl-inativo">Visualização indisponível</span><?php endif; ?>
-        <?php if (empty($anuncio['deleted_at'])): ?>
-          <div class="pl-card-acoes">
+        <div class="pl-card-conteudo">
+          <span class="pl-status"><?= esc($anuncio['status'] === 'pendente' ? 'Pendente' : 'Ativo') ?></span>
+          <h3 id="anuncio-titulo-<?= (int) $anuncio['id'] ?>"><?= esc($anuncio['titulo']) ?></h3>
+          <strong>R$ <?= number_format((float) $anuncio['preco'], 2, ',', '.') ?></strong>
+          <p><?= esc($anuncio['ano']) ?> · <?= esc($anuncio['cor']) ?></p>
+          <div class="anuncio-historico-acoes anuncio-acoes">
             <a class="pl-btn pl-contorno" href="<?= site_url('anuncios/' . $anuncio['id'] . '/editar?origem=loja') ?>">Editar</a>
-            <button type="button" class="pl-btn pl-excluir" data-excluir-anuncio data-url="<?= esc(site_url('anuncios/' . $anuncio['id'] . '/excluir'), 'attr') ?>" data-titulo="<?= esc($anuncio['titulo'], 'attr') ?>">Excluir</button>
+            <?= view('anuncios/AcoesAnuncio', ['anuncio' => $anuncio]) ?>
           </div>
-        <?php endif; ?></div>
+        </div>
       </article>
       <?php endforeach; ?>
     </div><?php endif; ?>
   </section>
   <section class="pl-anuncios pl-historico" aria-labelledby="pl-historico-titulo">
     <div class="pl-secao-topo"><div><h2 id="pl-historico-titulo">Histórico de anúncios</h2><p>Somente você pode visualizar este histórico.</p></div>
-      <label>Filtrar: <select id="pl-filtro-historico"><option value="todos">Todos</option><option value="excluido">Excluídos</option><option value="expirado">Expirados</option><option value="moderacao">Removidos por moderação</option></select></label>
+      <label>Filtrar: <select id="pl-filtro-historico"><option value="todos">Todos</option><option value="excluido">Excluídos</option><option value="expirado">Expirados</option><option value="vendido">Vendidos</option><option value="exclusao_definitiva">Apagados definitivamente</option><option value="moderacao">Removidos por moderação</option></select></label>
     </div>
     <div id="pl-historico-vazio" class="pl-vazio" <?= $historico ? 'hidden' : '' ?>>Nenhum anúncio nesta situação.</div>
     <div class="pl-historico-lista">
-<?php foreach ($historico ?? [] as $item): ?>
-<?php $situacao = $item['situacao_historico']; $acao = \App\Services\AnuncioCicloVidaService::acao($item); $data = $situacao === 'expirado' ? $item['data_expiracao'] : $item['deleted_at']; ?>
-<article class="pl-historico-item" data-situacao="<?= esc($situacao,'attr') ?>">
-<div class="pl-historico-foto"><?php if ($item['foto_id']): ?><img loading="lazy" src="<?= site_url('anuncios/'.$item['id'].'/midias-historico/'.$item['foto_id']) ?>" alt="Foto do veículo"><?php else: ?>Sem foto<?php endif; ?></div>
-<div class="pl-historico-dados"><h3><?= esc($item['titulo']) ?></h3><strong>R$ <?= number_format((float)$item['preco'],2,',','.') ?></strong>
-<p><?= esc(['excluido'=>'Excluído','expirado'=>'Expirado','moderacao'=>'Removido por moderação'][$situacao]) ?> · <?= $data ? esc(date('d/m/Y',strtotime($data))) : 'Data não informada' ?></p>
-<?php if ($acao === 'restaurar' && !($somenteConsulta ?? false)): ?>
-<form method="post" action="<?= site_url('anuncios/'.$item['id'].'/restaurar') ?>" class="form-restaurar-anuncio"><?= csrf_field() ?><input type="hidden" name="confirmar" value="1"> <button class="pl-btn pl-contorno" type="submit">Restaurar</button></form>
-<?php elseif ($acao === 'republicar' && !($somenteConsulta ?? false)): ?>
-<a class="pl-btn pl-contorno" href="<?= site_url('anuncios/'.$item['id'].'/republicar') ?>">Republicar</a>
-<?php else: ?><span>Operação indisponível</span><?php endif; ?>
-</div></article>
-<?php endforeach; ?>
+      <?php foreach ($historico as $item): ?>
+        <?= view('anuncios/HistoricoAnuncio', ['item' => $item]) ?>
+      <?php endforeach; ?>
     </div>
   </section>
-  <section class="pl-perigo"><div><h2>Desativar loja</h2><p>A loja deixará de aparecer publicamente. Somente os anúncios desta loja serão excluídos logicamente; seus anúncios pessoais permanecerão ativos.</p></div><button class="pl-btn pl-vermelho" type="button" id="pl-abrir-desativacao">Desativar loja</button></section>
+  <section class="pl-perigo">
+    <div><h2>Desativar loja</h2><p>A loja deixará de aparecer publicamente e seus anúncios irão para o histórico.</p></div>
+    <form method="post" action="<?= site_url('lojas/' . $loja['id'] . '/desativar') ?>"
+          data-confirmar-titulo="Desativar esta loja?"
+          data-confirmar-mensagem="A loja deixará de aparecer publicamente e seus anúncios irão para o histórico. Seus anúncios pessoais continuarão ativos."
+          data-confirmar-botao="Sim, desativar" data-confirmar-perigo>
+        <?= csrf_field() ?>
+        <button class="pl-btn pl-vermelho" type="submit">Desativar loja</button>
+    </form>
+  </section>
 </main>
-<dialog id="pl-modal-desativacao" class="pl-modal" aria-labelledby="pl-titulo-desativacao"><h2 id="pl-titulo-desativacao">Desativar esta loja?</h2><p>Os anúncios desta empresa serão excluídos logicamente e não voltarão automaticamente após uma reativação. Os anúncios pessoais não serão afetados.</p><form method="post" action="<?= site_url('lojas/' . $loja['id'] . '/desativar') ?>" id="pl-form-desativar"><?= csrf_field() ?><div class="pl-modal-acoes"><button type="button" class="pl-btn pl-contorno" data-fechar>Cancelar</button><button type="submit" class="pl-btn pl-vermelho">Sim, desativar</button></div></form></dialog>
-<dialog id="pl-modal-excluir" class="pl-modal" aria-labelledby="pl-titulo-excluir">
-  <h2 id="pl-titulo-excluir">Excluir anúncio?</h2>
-  <p id="pl-anuncio-excluir"></p>
-  <p>O anúncio deixará de aparecer publicamente.</p>
-  <form method="post" id="pl-form-excluir">
-    <?= csrf_field() ?>
-    <div class="pl-modal-acoes">
-      <button type="button" class="pl-btn pl-contorno" data-fechar>Cancelar</button>
-      <button type="submit" class="pl-btn pl-vermelho" disabled>Sim, excluir</button>
-    </div>
-  </form>
-</dialog>
-<dialog id="modal-restaurar-anuncio" class="perfil-modal-restaurar" aria-labelledby="titulo-restaurar">
-    <div class="restaurar-icone" aria-hidden="true">↶</div>
-    <h2 id="titulo-restaurar">Restaurar anúncio</h2>
-    <p>Tem certeza de que deseja restaurar este anúncio?</p>
-    <p class="restaurar-aviso">O anúncio voltará a ficar disponível, mantendo a validade original, as mídias, os favoritos e as perguntas.</p>
-    <div class="restaurar-acoes">
-        <button type="button" id="restaurar-cancelar" autofocus>Cancelar</button>
-        <button type="button" id="restaurar-confirmar">Sim, restaurar</button>
-    </div>
-</dialog>
+<?= view('anuncios/ConfirmarAcao') ?>
 </body></html>

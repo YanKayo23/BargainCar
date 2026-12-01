@@ -1,0 +1,86 @@
+.bc-confirmacao {
+    width: min(440px, calc(100% - 32px));
+    padding: 26px;
+    border: 1px solid #dce3ee;
+    border-radius: 15px;
+    background: #fff;
+    color: #202a3b;
+    box-shadow: 0 12px 36px #1428472a;
+}
+
+.bc-confirmacao::backdrop {
+    background: #17253b80;
+}
+
+.bc-confirmacao h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.bc-confirmacao p {
+    margin: 0 0 22px;
+    color: #53647b;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bc-confirmacao-acoes,
+.anuncio-historico-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bc-confirmacao-acoes {
+    justify-content: flex-end;
+}
+
+.bc-confirmacao-acoes button,
+.anuncio-acao {
+    padding: 8px 13px;
+    border: 1px solid #1769d2;
+    border-radius: 8px;
+    background: #fff;
+    color: #1254b5;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bc-confirmacao-acoes [data-confirmar] {
+    background: #1769d2;
+    color: #fff;
+}
+
+.bc-confirmacao-perigo [data-confirmar] {
+    background: #b42318;
+    border-color: #b42318;
+}
+
+.anuncio-acao-perigo {
+    color: #b42318;
+    border-color: #b42318;
+}
+
+.anuncio-navegavel {
+    position: relative;
+    cursor: pointer;
+}
+
+.anuncio-link {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 12px;
+}
+
+.anuncio-link:focus-visible {
+    outline: 2px solid #1769d2;
+    outline-offset: -2px;
+}
+
+.anuncio-acoes > :is(a, form, button) {
+    position: relative;
+    z-index: 2;
+}

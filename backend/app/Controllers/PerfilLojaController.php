@@ -6,6 +6,7 @@ use App\Models\AnuncioModel;
 use App\Models\CidadeModel;
 use App\Models\LojaModel;
 use App\Models\MidiaModel;
+use App\Services\AnuncioCicloVidaService as Ciclo;
 use CodeIgniter\HTTP\RedirectResponse;
 use Throwable;
 
@@ -39,20 +40,17 @@ class PerfilLojaController extends BaseController
         $historico = [];
         $atuais = [];
         foreach ($anuncios as $anuncio) {
-            $motivo = $anuncio['motivo_indisponibilidade'] ?? null;
-            $vencido = $anuncio['status'] === 'expirado' || strtotime($anuncio['data_expiracao']) <= time();
-            if ($motivo === 'moderacao') {
-                $anuncio['situacao_historico'] = 'moderacao';
-            } elseif ($vencido) {
-                $anuncio['situacao_historico'] = 'expirado';
-                $totais['expirados']++;
-            } elseif (!empty($anuncio['deleted_at']) || $motivo !== null) {
-                $anuncio['situacao_historico'] = 'excluido';
-                $totais['excluidos']++;
-            } else {
+            $situacao = Ciclo::situacao($anuncio);
+            if ($situacao === null) {
                 $totais[$anuncio['status'] === 'pendente' ? 'pendentes' : 'ativos']++;
                 $atuais[] = $anuncio;
                 continue;
+            }
+            $anuncio['situacao_historico'] = $situacao;
+            if ($situacao === 'expirado') {
+                $totais['expirados']++;
+            } elseif (in_array($situacao, ['excluido', 'exclusao_definitiva'], true)) {
+                $totais['excluidos']++;
             }
             $historico[] = $anuncio;
         }

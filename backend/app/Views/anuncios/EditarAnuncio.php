@@ -34,6 +34,10 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
     <link rel="stylesheet" href="<?= base_url('css/CriarAnuncio.css') ?>?v=20261130-listas">
     <link rel="stylesheet" href="<?= base_url('css/EditarAnuncio.css') ?>">
+<?php if ($republicar): ?>
+    <link rel="stylesheet" href="<?= base_url('css/ConfirmarAcao.css') ?>">
+    <script src="<?= base_url('js/ConfirmarAcao.js') ?>" defer></script>
+<?php endif; ?>
 </head>
 
 <body>
@@ -82,6 +86,11 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
         data-url-cidades="<?= esc(site_url('cidades'), 'attr') ?>"
         data-fotos-existentes="<?= count($fotos) ?>"
+        <?php if ($republicar): ?>
+            data-confirmar-titulo="Republicar anúncio?"
+            data-confirmar-mensagem="Um novo anúncio será publicado. O original permanecerá no histórico."
+            data-confirmar-botao="Sim, republicar"
+        <?php endif; ?>
     >
 
         <?= csrf_field() ?>
@@ -324,7 +333,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
                         <?= $republicar ? 'O original permanecerá no histórico.' : 'A edição não altera a data de expiração do anúncio.' ?>
                     </p>
 
-                    <?php if ($republicar): ?><label class="opcao-video"><input type="checkbox" name="confirmar" value="1" required> Confirmo a criação de um novo anúncio.</label><?php endif; ?>
+                    <?php if ($republicar): ?><input type="hidden" name="confirmar" value="0"><?php endif; ?>
                     <button
                         type="submit"
                         id="botaoSalvar"
@@ -349,5 +358,8 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
 <script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261130-listas"></script>
 
+<?php if ($republicar): ?>
+<?= view('anuncios/ConfirmarAcao') ?>
+<?php endif; ?>
 </body>
 </html>

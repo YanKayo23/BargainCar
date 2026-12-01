@@ -64,7 +64,7 @@ class NegociacaoService
             ->where('c.dia >=', $this->inicioAcompanhamento())
             ->groupStart()
                 ->where('a.motivo_indisponibilidade', null)
-                ->orWhere('a.motivo_indisponibilidade !=', 'moderacao')
+                ->orWhereNotIn('a.motivo_indisponibilidade', ['moderacao', 'exclusao_definitiva'])
             ->groupEnd()
             ->orderBy('c.id', 'DESC')
             ->limit(self::LIMITE_PERGUNTAS)
@@ -88,7 +88,7 @@ class NegociacaoService
             ->whereIn('a.id', $recentes)
             ->groupStart()
                 ->where('a.motivo_indisponibilidade', null)
-                ->orWhere('a.motivo_indisponibilidade !=', 'moderacao')
+                ->orWhereNotIn('a.motivo_indisponibilidade', ['moderacao', 'exclusao_definitiva'])
             ->groupEnd()
             ->groupStart()
                 ->where('v.anuncio_id', null)
@@ -113,7 +113,7 @@ class NegociacaoService
             ->select('id')
             ->groupStart()
                 ->where('motivo_indisponibilidade', null)
-                ->orWhere('motivo_indisponibilidade !=', 'moderacao')
+                ->orWhereNotIn('motivo_indisponibilidade', ['moderacao', 'exclusao_definitiva'])
             ->groupEnd();
 
         $this->db->table('anuncio_contatos_whatsapp')
@@ -125,7 +125,7 @@ class NegociacaoService
             ->update(['resposta_comprador' => (int) $comprou]);
     }
 
-    public function responderVenda(int $anuncioId, int $usuarioId, bool $vendeu): void
+    public function responderVenda(int $anuncioId, int $usuarioId, bool $vendeu, bool $exigirContato = true): void
     {
         if ($usuarioId <= 0) {
             return;
@@ -136,15 +136,15 @@ class NegociacaoService
             'INSERT INTO anuncio_respostas_venda (anuncio_id, vendido, dia_resposta)
              SELECT a.id, ?, ? FROM anuncios a
              WHERE a.id = ? AND a.usuario_id = ?
-               AND (a.motivo_indisponibilidade IS NULL OR a.motivo_indisponibilidade != ?)
-               AND EXISTS (
+               AND (a.motivo_indisponibilidade IS NULL OR a.motivo_indisponibilidade NOT IN (?, ?))
+               AND (? = 0 OR EXISTS (
                    SELECT 1 FROM anuncio_contatos_whatsapp c
                    WHERE c.anuncio_id = a.id AND c.dia >= ?
-               )
+               ))
              ON DUPLICATE KEY UPDATE
                  dia_resposta = IF(vendido = 1, dia_resposta, VALUES(dia_resposta)),
                  vendido = GREATEST(vendido, VALUES(vendido))',
-            [(int) $vendeu, $this->hoje()->format('Y-m-d'), $anuncioId, $usuarioId, 'moderacao', $this->inicioAcompanhamento()]
+            [(int) $vendeu, $this->hoje()->format('Y-m-d'), $anuncioId, $usuarioId, 'moderacao', 'exclusao_definitiva', (int) $exigirContato, $this->inicioAcompanhamento()]
         );
     }
 

@@ -121,6 +121,8 @@ $routes->post(
 
 $routes->get('anuncios/(:num)/midias-historico/(:num)', 'AnunciosController::exibirMidiaHistorico/$1/$2', ['filter' => 'auth']);
 
+$routes->post('anuncios/(:num)/marcar-vendido', 'AnunciosController::marcarVendido/$1', ['filter' => 'auth']);
+$routes->post('anuncios/(:num)/apagar-definitivamente', 'AnunciosController::apagarDefinitivamente/$1', ['filter' => 'auth']);
 $routes->post('anuncios/(:num)/restaurar', 'AnunciosController::restaurar/$1', ['filter'=>'auth']);
 $routes->get('anuncios/(:num)/republicar', 'AnunciosController::prepararRepublicacao/$1', ['filter'=>'auth']);
 $routes->post('anuncios/(:num)/republicar/preparar', 'AnunciosController::prepararRepublicacao/$1', ['filter'=>'auth']);

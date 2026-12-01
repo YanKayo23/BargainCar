@@ -55,9 +55,12 @@ $mensagemErro = session()->getFlashdata('erro');
     >
 
     <script
-        src="<?= base_url('js/MeuPerfil.js') ?>"
+        src="<?= base_url('js/MeuPerfil.js') ?>?v=encerrar-anuncios"
         defer
     ></script>
+
+    <link rel="stylesheet" href="<?= base_url('css/ConfirmarAcao.css') ?>">
+    <script src="<?= base_url('js/ConfirmarAcao.js') ?>" defer></script>
 </head>
 
 <body>
@@ -314,8 +317,9 @@ $mensagemErro = session()->getFlashdata('erro');
 
                                     <form
                                         method="post"
-                                        class="perfil-form-reativar"
-                                        data-nome-loja="<?= esc($loja['nome_empresa'], 'attr') ?>"
+                                        data-confirmar-titulo="Reativar loja?"
+                                        data-confirmar-mensagem="A loja voltará a aparecer publicamente. Os anúncios antigos permanecerão no histórico."
+                                        data-confirmar-botao="Sim, reativar"
                                         action="<?= site_url('lojas/' . $loja['id'] . '/reativar') ?>"
                                     >
 
@@ -427,7 +431,9 @@ $mensagemErro = session()->getFlashdata('erro');
 
                         ?>
 
-                        <article class="perfil-anuncio-card">
+                        <article class="perfil-anuncio-card anuncio-navegavel">
+                            <a class="anuncio-link" href="<?= site_url('anuncios/' . (int) $anuncio['id']) ?>"
+                               aria-labelledby="anuncio-titulo-<?= (int) $anuncio['id'] ?>"></a>
 
                             <!-- IMAGEM DO ANÚNCIO -->
 
@@ -460,7 +466,7 @@ $mensagemErro = session()->getFlashdata('erro');
 
                                 <div class="perfil-anuncio-topo">
 
-                                    <h3>
+                                    <h3 id="anuncio-titulo-<?= (int) $anuncio['id'] ?>">
                                         <?= esc($anuncio['titulo']) ?>
                                     </h3>
 
@@ -493,17 +499,7 @@ $mensagemErro = session()->getFlashdata('erro');
 
                                 <!-- AÇÕES DO ANÚNCIO -->
 
-                                <div class="perfil-anuncio-acoes">
-
-                                    <?php if ($status === 'ativo'): ?>
-
-                                        <a
-                                            href="<?= site_url('anuncios/' . $anuncio['id']) ?>"
-                                        >
-                                            Visualizar
-                                        </a>
-
-                                    <?php endif; ?>
+                                <div class="perfil-anuncio-acoes anuncio-acoes">
 
                                     <a
                                         href="<?= site_url(
@@ -521,29 +517,7 @@ $mensagemErro = session()->getFlashdata('erro');
 
                                     <?php endif; ?>
 
-                                    <!-- EXCLUSÃO LÓGICA -->
-
-                                    <form
-                                        method="post"
-                                        class="perfil-form-excluir"
-                                        data-titulo-anuncio="<?= esc($anuncio['titulo'], 'attr') ?>"
-                                        action="<?= site_url(
-                                            'anuncios/'
-                                            . $anuncio['id']
-                                            . '/excluir'
-                                        ) ?>"
-                                    >
-
-                                        <?= csrf_field() ?>
-
-                                        <button
-                                            type="submit"
-                                            class="perfil-acao-excluir"
-                                        >
-                                            Excluir
-                                        </button>
-
-                                    </form>
+                                    <?= view('anuncios/AcoesAnuncio', ['anuncio' => $anuncio]) ?>
 
                                 </div>
 
@@ -561,74 +535,14 @@ $mensagemErro = session()->getFlashdata('erro');
 
 <section class="perfil-secao"><h2>Histórico de anúncios</h2><p>Somente você pode visualizar este histórico.</p>
 <?php if (empty($historico)): ?><p>Nenhum anúncio no histórico.</p><?php endif; ?>
-<div class="pl-historico-lista"><?php foreach ($historico ?? [] as $item): ?>
-<?php $situacao = $item['situacao_historico']; $acao = \App\Services\AnuncioCicloVidaService::acao($item); $data = $situacao === 'expirado' ? $item['data_expiracao'] : $item['deleted_at']; ?>
-<article class="pl-historico-item" data-situacao="<?= esc($situacao,'attr') ?>">
-<div class="pl-historico-foto"><?php if ($item['foto_id']): ?><img loading="lazy" src="<?= site_url('anuncios/'.$item['id'].'/midias-historico/'.$item['foto_id']) ?>" alt="Foto do veículo"><?php else: ?>Sem foto<?php endif; ?></div>
-<div class="pl-historico-dados"><h3><?= esc($item['titulo']) ?></h3><strong>R$ <?= number_format((float)$item['preco'],2,',','.') ?></strong>
-<p><?= esc(['excluido'=>'Excluído','expirado'=>'Expirado','moderacao'=>'Removido por moderação'][$situacao]) ?> · <?= $data ? esc(date('d/m/Y',strtotime($data))) : 'Data não informada' ?></p>
-<?php if ($acao === 'restaurar' && !($somenteConsulta ?? false)): ?>
-<form method="post" action="<?= site_url('anuncios/'.$item['id'].'/restaurar') ?>" class="form-restaurar-anuncio"><?= csrf_field() ?><input type="hidden" name="confirmar" value="1"> <button class="pl-btn pl-contorno" type="submit">Restaurar</button></form>
-<?php elseif ($acao === 'republicar' && !($somenteConsulta ?? false)): ?>
-<a class="pl-btn pl-contorno" href="<?= site_url('anuncios/'.$item['id'].'/republicar') ?>">Republicar</a>
-<?php else: ?><span>Operação indisponível</span><?php endif; ?>
-</div></article>
-<?php endforeach; ?></div></section>
+<div class="pl-historico-lista">
+    <?php foreach ($historico ?? [] as $item): ?>
+        <?= view('anuncios/HistoricoAnuncio', ['item' => $item, 'somenteConsulta' => $somenteConsulta ?? false]) ?>
+    <?php endforeach; ?>
+</div></section>
     </main>
 
-    <!-- MODAL DE CONFIRMAÇÃO DA EXCLUSÃO -->
-
-    <dialog
-        id="modal-excluir-anuncio"
-        class="perfil-modal"
-        aria-labelledby="modal-excluir-titulo"
-        aria-describedby="modal-excluir-texto"
-    >
-
-        <h2 id="modal-excluir-titulo">
-            Excluir anúncio?
-        </h2>
-
-        <p id="modal-excluir-texto">
-            Tem certeza de que deseja excluir este anúncio?
-        </p>
-
-        <p class="perfil-modal-aviso">
-            O anúncio deixará de aparecer publicamente.
-        </p>
-
-        <div class="perfil-modal-acoes">
-
-            <button
-                type="button"
-                id="modal-excluir-cancelar"
-                class="perfil-modal-cancelar"
-            >
-                Cancelar
-            </button>
-
-            <button
-                type="button"
-                id="modal-excluir-confirmar"
-                class="perfil-modal-confirmar"
-            >
-                Sim, excluir
-            </button>
-
-        </div>
-
-    </dialog>
-
-<dialog id="modal-restaurar-anuncio" class="perfil-modal-restaurar" aria-labelledby="titulo-restaurar">
-    <div class="restaurar-icone" aria-hidden="true">↶</div>
-    <h2 id="titulo-restaurar">Restaurar anúncio</h2>
-    <p>Tem certeza de que deseja restaurar este anúncio?</p>
-    <p class="restaurar-aviso">O anúncio voltará a ficar disponível, mantendo a validade original, as mídias, os favoritos e as perguntas.</p>
-    <div class="restaurar-acoes">
-        <button type="button" id="restaurar-cancelar" autofocus>Cancelar</button>
-        <button type="button" id="restaurar-confirmar">Sim, restaurar</button>
-    </div>
-</dialog>
+<?= view('anuncios/ConfirmarAcao') ?>
 </body>
 
 </html>
