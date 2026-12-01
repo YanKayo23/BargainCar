@@ -69,7 +69,6 @@ class AnunciosController extends BaseController
             ? 'loja' : 'pessoa';
         $regras = [
             'tipo_anunciante' => 'required|in_list[pessoa,loja]',
-            'titulo' => 'required|max_length[150]',
             'preco' => 'required|numeric|greater_than[0]|less_than_equal_to[9999999999.99]',
             'cor' => 'required|max_length[50]',
             'descricao' => 'required',
@@ -165,7 +164,7 @@ class AnunciosController extends BaseController
                 'cidade_id' => $validado['cidade_id'],
                 'contato' => $validado['contato'],
                 'data_expiracao' => date('Y-m-d H:i:s', strtotime('+30 days')),
-                'titulo' => $validado['titulo'],
+                'titulo' => VeiculoDados::titulo($validado),
                 'ano' => $validado['ano_modelo'],
                 ...VeiculoDados::campos($validado, $dados['opcionais'] ?? []),
                 'preco' => $validado['preco'],
@@ -525,7 +524,6 @@ class AnunciosController extends BaseController
         $dados = $this->request->getPost();
         if ($republicar && $this->request->getPost('confirmar') !== '1') return $erroEdicao('confirmar', 'Confirme a republicação.');
         $regras = [
-            'titulo' => 'required|max_length[150]',
             'preco' => 'required|numeric|greater_than[0]|less_than_equal_to[9999999999.99]',
             'cor' => 'required|max_length[50]',
             'descricao' => 'required',
@@ -604,7 +602,7 @@ class AnunciosController extends BaseController
                 $this->bloquearHistorico($db, $anuncio, 'republicar');
             }
             $campos = [
-                'titulo' => $validado['titulo'],
+                'titulo' => VeiculoDados::titulo($validado),
                 'ano' => $validado['ano_modelo'],
                 ...VeiculoDados::campos($validado, $dados['opcionais'] ?? []),
                 'preco' => $validado['preco'],

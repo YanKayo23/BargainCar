@@ -4,6 +4,8 @@ namespace App\Libraries;
 
 class VeiculoDados
 {
+    public const LIMITE_TITULO = 150;
+
     public const COMBUSTIVEIS = [
         'flex' => 'Flex', 'gasolina' => 'Gasolina',
         'diesel' => 'Diesel', 'eletrico' => 'Elétrico',
@@ -29,6 +31,38 @@ class VeiculoDados
         'RAM', 'Renault', 'Subaru', 'Suzuki', 'Toyota', 'Volkswagen', 'Volvo',
     ];
 
+    public static function titulo(array $dados): string
+    {
+        $fabricante = self::normalizarTexto($dados['fabricante'] ?? '');
+        foreach (self::FABRICANTES as $marca) {
+            if (mb_strtolower($marca) === mb_strtolower($fabricante)) {
+                $fabricante = $marca;
+                break;
+            }
+        }
+
+        $partes = array_filter([
+            $fabricante,
+            self::normalizarTexto($dados['modelo'] ?? ''),
+            self::normalizarTexto($dados['versao'] ?? ''),
+        ], static fn (string $parte): bool => $parte !== '');
+        $ano = self::normalizarTexto($dados['ano_modelo'] ?? '');
+        $ano = preg_match('/^[0-9]{4}$/D', $ano) ? $ano : '';
+        $sufixo = $ano !== '' && $partes ? ' ' . $ano : $ano;
+        $nome = mb_substr(implode(' ', $partes), 0, self::LIMITE_TITULO - strlen($sufixo));
+
+        return rtrim($nome) . $sufixo;
+    }
+
+    private static function normalizarTexto(mixed $valor): string
+    {
+        if (!is_string($valor) && !is_int($valor)) {
+            return '';
+        }
+
+        return trim(preg_replace('/[\s\p{Z}\x{0085}\x{FEFF}]+/u', ' ', (string) $valor) ?? '');
+    }
+
     public static function regras(): array
     {
         return [
@@ -45,6 +79,10 @@ class VeiculoDados
 
     public static function erroComplementar(array $dados): ?string
     {
+        if (self::normalizarTexto($dados['fabricante'] ?? '') === ''
+            || self::normalizarTexto($dados['modelo'] ?? '') === '') {
+            return 'Informe o fabricante e o modelo do veículo.';
+        }
         if ((int) $dados['ano_modelo'] < (int) $dados['ano_fabricacao']) {
             return 'O ano do modelo deve ser igual ou posterior ao ano de fabricação.';
         }

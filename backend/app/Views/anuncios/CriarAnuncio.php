@@ -151,22 +151,6 @@ $urlRetornoEscapada = (string) esc($urlRetorno, 'attr');
 
                     <h2>Informações do veículo</h2>
 
-                    <div class="campo">
-                        <label for="titulo">
-                            Título do anúncio *
-                        </label>
-
-                        <input
-                            type="text"
-                            id="titulo"
-                            name="titulo"
-                            value="<?= esc(old('titulo', ''), 'attr') ?>"
-                            placeholder="Ex.: Chevrolet Onix LT 1.0"
-                            maxlength="150"
-                            required
-                        >
-                    </div>
-
                     <?= view('anuncios/CamposVeiculo', ['veiculo' => []]) ?>
 
                     <div class="campo">
@@ -452,6 +436,7 @@ $urlRetornoEscapada = (string) esc($urlRetorno, 'attr');
 <script src="<?= base_url('js/CriarAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 
 <script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261130-listas"></script>
+<script src="<?= base_url('js/TituloAnuncio.js') ?>" defer></script>
 
 </body>
 </html>

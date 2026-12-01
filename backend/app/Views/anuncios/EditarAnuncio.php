@@ -104,22 +104,6 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 
                     <h2>Informações do veículo</h2>
 
-                    <div class="campo">
-                        <label for="titulo">
-                            Título do anúncio *
-                        </label>
-
-                        <input
-                            type="text"
-                            id="titulo"
-                            name="titulo"
-                            value="<?= esc(old('titulo', $anuncio['titulo'] ?? ''), 'attr') ?>"
-                            placeholder="Ex.: Chevrolet Onix LT 1.0"
-                            maxlength="150"
-                            required
-                        >
-                    </div>
-
                     <?= view('anuncios/CamposVeiculo', ['veiculo' => $anuncio]) ?>
 
                     <div class="campo">
@@ -357,6 +341,7 @@ $removidas = is_array($removidas) ? array_map('strval', $removidas) : [];
 <script src="<?= base_url('js/EditarAnuncio.js') ?>?v=20261128-fotos10mb"></script>
 
 <script src="<?= base_url('js/VeiculoForm.js') ?>?v=20261130-listas"></script>
+<script src="<?= base_url('js/TituloAnuncio.js') ?>" defer></script>
 
 <?php if ($republicar): ?>
 <?= view('anuncios/ConfirmarAcao') ?>

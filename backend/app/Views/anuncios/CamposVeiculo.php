@@ -1,18 +1,35 @@
 <?php
 use App\Libraries\VeiculoDados;
 $veiculo = $veiculo ?? [];
+$fabricante = old('fabricante', $veiculo['fabricante'] ?? '', false);
+$modelo = old('modelo', $veiculo['modelo'] ?? '', false);
+$versao = old('versao', $veiculo['versao'] ?? '', false);
+$anoModelo = old('ano_modelo', $veiculo['ano_modelo'] ?? $veiculo['ano'] ?? '', false);
+$titulo = VeiculoDados::titulo([
+    'fabricante' => $fabricante,
+    'modelo' => $modelo,
+    'versao' => $versao,
+    'ano_modelo' => $anoModelo,
+]);
 $selecionados = old('opcionais');
 if ($selecionados === null) {
     // Um formulário enviado sem caixas marcadas significa seleção vazia.
-    $selecionados = old('titulo') !== null ? [] : VeiculoDados::opcionaisSelecionados($veiculo['opcionais'] ?? null);
+    $selecionados = old('modelo', null, false) !== null ? [] : VeiculoDados::opcionaisSelecionados($veiculo['opcionais'] ?? null);
 }
 $selecionados = is_array($selecionados) ? $selecionados : [];
 ?>
+<div class="campo">
+    <label for="titulo">Título do anúncio</label>
+    <input id="titulo" data-limite-titulo="<?= VeiculoDados::LIMITE_TITULO ?>" type="text" readonly
+           value="<?= esc($titulo, 'attr') ?>" placeholder="Ex.: Chevrolet Onix LT 1.0 2020"
+           aria-describedby="titulo-ajuda">
+    <small class="ajuda" id="titulo-ajuda">Gerado automaticamente com fabricante, modelo, versão e ano do modelo.</small>
+</div>
 <div class="linha-campos">
     <div class="campo">
         <label for="fabricante">Fabricante *</label>
         <input id="fabricante" name="fabricante" list="fabricantes-veiculo" data-lista-veiculo aria-describedby="fabricante-ajuda" maxlength="80" required
-               value="<?= esc(old('fabricante', $veiculo['fabricante'] ?? ''), 'attr') ?>" placeholder="Ex.: Chevrolet">
+               value="<?= esc(is_scalar($fabricante) ? (string) $fabricante : '', 'attr') ?>" placeholder="Ex.: Chevrolet">
         <datalist id="fabricantes-veiculo">
             <?php foreach (VeiculoDados::FABRICANTES as $marca): ?><option value="<?= esc($marca, 'attr') ?>"><?php endforeach; ?>
         </datalist>
@@ -21,23 +38,23 @@ $selecionados = is_array($selecionados) ? $selecionados : [];
     <div class="campo">
         <label for="modelo">Modelo *</label>
         <input id="modelo" name="modelo" maxlength="100" required placeholder="Ex.: Onix"
-               value="<?= esc(old('modelo', $veiculo['modelo'] ?? ''), 'attr') ?>">
+               value="<?= esc(is_scalar($modelo) ? (string) $modelo : '', 'attr') ?>">
     </div>
 </div>
 <div class="campo">
     <label for="versao">Versão (opcional)</label>
     <input id="versao" name="versao" maxlength="120" placeholder="Ex.: LT 1.0 Turbo"
-           value="<?= esc(old('versao', $veiculo['versao'] ?? ''), 'attr') ?>">
+           value="<?= esc(is_scalar($versao) ? (string) $versao : '', 'attr') ?>">
 </div>
 <div class="linha-campos">
     <?php foreach (['ano_fabricacao' => 'Ano de fabricação', 'ano_modelo' => 'Ano do modelo'] as $campo => $rotulo): ?>
-        <?php $valorAno = (string) old($campo, $veiculo[$campo] ?? ($campo === 'ano_modelo' ? ($veiculo['ano'] ?? '') : '')); ?>
+        <?php $valorAno = $campo === 'ano_modelo' ? $anoModelo : old($campo, $veiculo[$campo] ?? '', false); ?>
         <div class="campo">
             <label for="<?= $campo ?>"><?= $rotulo ?> *</label>
             <input type="number" id="<?= $campo ?>" name="<?= $campo ?>" required
                    min="1900" max="<?= (int) date('Y') + ($campo === 'ano_modelo' ? 1 : 0) ?>"
                    step="1" inputmode="numeric" placeholder="AAAA"
-                   value="<?= esc($valorAno, 'attr') ?>" aria-describedby="<?= $campo ?>-ajuda">
+                   value="<?= esc(is_scalar($valorAno) ? (string) $valorAno : '', 'attr') ?>" aria-describedby="<?= $campo ?>-ajuda">
             <small class="ajuda" id="<?= $campo ?>-ajuda">Informe os 4 dígitos do ano.</small>
         </div>
     <?php endforeach; ?>
