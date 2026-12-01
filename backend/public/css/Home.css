@@ -82,3 +82,76 @@ body { margin: 0; font-family: Arial, sans-serif; color: #202a3b; background: #f
     background: #fff;
     color: #1254b5;
 }
+
+.home-renovacoes {
+    margin-bottom: 24px;
+    padding: 18px 22px;
+    border: 1px solid #d9e6f8;
+    border-inline-start: 4px solid #1769d2;
+    border-radius: 14px;
+    background: #f4f8ff;
+}
+
+.home-renovacoes h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #174c8b;
+}
+
+.home-renovacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 12px 14px;
+    border: 1px solid #e1e6ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.home-renovacao + .home-renovacao {
+    margin-top: 8px;
+}
+
+.home-renovacao-texto {
+    flex: 1 1 210px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.home-renovacao-texto p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: #53647b;
+}
+
+.home-renovacao button:hover {
+    background: #1254b5;
+    color: #fff;
+}
+
+.home-renovacao button[value="nao"]:hover {
+    background: #edf5ff;
+    color: #1254b5;
+}
+
+.home-renovacao button:focus-visible {
+    outline: 2px solid #0b4c99;
+    outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+    .home-renovacoes {
+        padding: 14px;
+    }
+
+    .home-renovacao .home-negociacao-acoes {
+        width: 100%;
+    }
+
+    .home-renovacao button {
+        flex: 1 1 auto;
+    }
+}

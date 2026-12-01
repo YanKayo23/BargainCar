@@ -15,7 +15,7 @@ $erro = $erro ?? null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Início | BargainCar</title>
-    <link rel="stylesheet" href="<?= base_url('css/Home.css') ?>?v=negociacoes">
+    <link rel="stylesheet" href="<?= base_url('css/Home.css') ?>?v=aviso-renovacao">
     <script src="<?= base_url('js/Home.js') ?>" defer></script>
     <link rel="stylesheet" href="<?= base_url('css/Favoritos.css') ?>">
     <script defer src="<?= base_url('js/Favoritos.js') ?>"></script>
@@ -32,18 +32,17 @@ $erro = $erro ?? null;
         <?php endif; ?>
 
         <?php if ($renovacoesPendentes): ?>
-            <section class="home-regiao" aria-labelledby="home-renovacoes-titulo">
-                <div class="home-secao-cabecalho">
-                    <h2 id="home-renovacoes-titulo">Anúncios perto de vencer</h2>
-                </div>
+            <section class="home-renovacoes" aria-labelledby="home-renovacoes-titulo">
+                <h2 id="home-renovacoes-titulo">Anúncios perto de vencer</h2>
                 <?php foreach ($renovacoesPendentes as $renovacao): ?>
-                    <form class="home-negociacao" method="post"
+                    <form class="home-renovacao" method="post"
                           action="<?= site_url('anuncios/' . (int) $renovacao['id'] . '/renovar') ?>">
                         <?= csrf_field() ?>
                         <input type="hidden" name="prazo" value="<?= strtotime($renovacao['data_expiracao']) ?>">
-                        <p><strong><?= esc($renovacao['titulo']) ?></strong>
-                            vence em <?= esc(\App\Services\RenovacaoService::prazoLocal($renovacao['data_expiracao'])) ?>
-                            (horário de Brasília). Quer renovar por mais 30 dias?</p>
+                        <div class="home-renovacao-texto">
+                            <strong><?= esc($renovacao['titulo']) ?></strong>
+                            <p>Vence em <?= esc(\App\Services\RenovacaoService::prazoLocal($renovacao['data_expiracao'])) ?> (Brasília)</p>
+                        </div>
                         <div class="home-negociacao-acoes">
                             <button type="submit" name="resposta" value="sim">Renovar por 30 dias</button>
                             <button type="submit" name="resposta" value="nao">Deixar expirar</button>
