@@ -26,6 +26,10 @@
 # app.forceGlobalSecureRequests = false
 # app.CSPEnabled = false
 
+# Home geoIP: para visitantes, consulta o IP público no ipapi.co.
+# geoip.enabled = true
+# geoip.ipapiKey = ''
+
 #--------------------------------------------------------------------
 # DATABASE
 #--------------------------------------------------------------------

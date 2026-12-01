@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\DistanciaService;
+use App\Libraries\LocalizacaoPorIp;
 use App\Models\AnuncioModel;
 use App\Models\CidadeModel;
 use App\Models\MidiaModel;
@@ -22,23 +23,32 @@ class HomeController extends BaseController
         $cidade = null;
         $erro = null;
         $anuncios = [];
-        $cidadeInformada = trim((string) $this->request->getGet('cidade_id'));
+        $cidadeAutomatica = false;
+        $entrada = $this->request->getGet('cidade_id');
+        $cidadeInformada = is_string($entrada) ? trim($entrada) : '';
 
-        // Uma escolha explícita vale para esta visita à Home.
-        if ($cidadeInformada !== '') {
+        if ($cidadeInformada !== '' || is_array($entrada)) {
             if (ctype_digit($cidadeInformada)) {
                 $cidade = $cidadeModel->find($cidadeInformada);
             }
-            if (! $cidade) {
+            if (!$cidade) {
                 $erro = 'Selecione uma cidade válida da lista.';
+            } elseif (!$usuarioId) {
+                $sessao->set('home_cidade_visitante', (int) $cidade['codigo_ibge']);
+            }
+        } elseif ($usuarioId) {
+            $usuario = (new UsuarioModel())->find($usuarioId);
+            if ($usuario && !empty($usuario['cidade_id'])) {
+                $cidade = $cidadeModel->find($usuario['cidade_id']);
             }
         } else {
-            // Para usuários autenticados, usa a cidade padrão cadastrada.
-            if ($usuarioId) {
-                $usuario = (new UsuarioModel())->find($usuarioId);
-                if ($usuario && ! empty($usuario['cidade_id'])) {
-                    $cidade = $cidadeModel->find($usuario['cidade_id']);
-                }
+            $cidadeSalva = (int) $sessao->get('home_cidade_visitante');
+            if ($cidadeSalva > 0) {
+                $cidade = $cidadeModel->find($cidadeSalva);
+            }
+            if (!$cidade) {
+                $cidade = (new LocalizacaoPorIp())->encontrarCidade($this->request->getIPAddress());
+                $cidadeAutomatica = $cidade !== null;
             }
         }
 
@@ -120,6 +130,7 @@ class HomeController extends BaseController
             'comprasPendentes' => $negociacoes->comprasPendentes($sessao),
             'vendasPendentes' => $negociacoes->vendasPendentes($usuarioId),
             'cidade' => $cidade,
+            'cidadeAutomatica' => $cidadeAutomatica,
             'erro' => $erro,
             'anuncios' => $anuncios,
             'raioKm' => self::RAIO_KM,

@@ -1,5 +1,6 @@
 <?php
 /** @var array|null $cidade */
+/** @var bool $cidadeAutomatica */
 /** @var array $anuncios */
 /** @var string|null $erro */
 /** @var list<array{id: int|string, titulo: string, data_expiracao: string}> $renovacoesPendentes */
@@ -102,7 +103,13 @@ $erro = $erro ?? null;
             <div class="home-secao-cabecalho">
                 <div>
                     <h2 id="titulo-regiao">Sua região</h2>
-                    <p>Escolha outra cidade para ver os anúncios próximos dela.</p>
+                    <?php if ($cidadeAutomatica ?? false): ?>
+                        <p>Cidade estimada pelo IP da sua conexão. Se precisar, escolha outra abaixo.</p>
+                    <?php elseif ($cidade): ?>
+                        <p>Escolha outra cidade para ver os anúncios próximos dela.</p>
+                    <?php else: ?>
+                        <p>Escolha uma cidade para ver os anúncios próximos dela.</p>
+                    <?php endif; ?>
                 </div>
             </div>
             <form class="home-form-cidade" id="home-form-cidade"
