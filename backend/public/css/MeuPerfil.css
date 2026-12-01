@@ -366,6 +366,21 @@ body {
 }
 
 
+.perfil-anuncio-acoes .anuncio-acao-renovar {
+    background: #fff0b3;
+    border-color: #bc890e;
+    color: #593e00;
+}
+
+.perfil-anuncio-acoes .anuncio-acao-renovar:hover {
+    background: #ffe083;
+}
+
+.perfil-anuncio-acoes .anuncio-acao-renovar:focus-visible {
+    outline: 2px solid #8a6000;
+    outline-offset: 2px;
+}
+
 /* Botão Excluir */
 
 .perfil-anuncio-acoes .perfil-form-excluir {

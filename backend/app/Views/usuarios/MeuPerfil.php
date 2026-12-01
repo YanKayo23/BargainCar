@@ -51,7 +51,7 @@ $mensagemErro = session()->getFlashdata('erro');
 
     <link
         rel="stylesheet"
-        href="<?= base_url('css/MeuPerfil.css') ?>?v=botao-editar"
+        href="<?= base_url('css/MeuPerfil.css') ?>?v=botao-renovar"
     >
 
     <script
@@ -512,10 +512,13 @@ $mensagemErro = session()->getFlashdata('erro');
                                         Editar
                                     </a>
 
-                                    <?php if ($status === 'pendente'): ?>
-
-                                        <span>Renovar</span>
-
+                                    <?php if ($status === 'pendente' && empty($anuncio['renovacao_recusada_em'])): ?>
+                                        <a class="anuncio-acao anuncio-acao-renovar"
+                                           href="<?= (string) esc(\App\Services\RenovacaoService::urlResposta(
+                                               (int) $anuncio['id'], strtotime($anuncio['data_expiracao']), 'sim'
+                                           ), 'attr') ?>">
+                                            Renovar
+                                        </a>
                                     <?php endif; ?>
 
                                     <?= view('anuncios/AcoesAnuncio', ['anuncio' => $anuncio]) ?>
