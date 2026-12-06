@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crie sua conta - BargainCar</title>
-    <link rel="stylesheet" href="<?= base_url('css/cadastro.css') ?>?v=20261206-logo">
+    <link rel="stylesheet" href="<?= base_url('css/cadastro.css') ?>?v=20261206-logo2">
 </head>
 
 <body>
@@ -16,7 +16,7 @@
 
         <aside class="painel-azul">
             <div class="marca">
-                <img src="<?= esc(base_url('img/Logo%20BargainCar%20em%20Azul%20e%20Branco.png'), 'attr') ?>" alt="BargainCar" width="230">
+                <img src="<?= esc(base_url('img/Logo%20BargainCar%20em%20Azul%20escuro%20e%20Branco%202.png'), 'attr') ?>" alt="BargainCar" width="230">
             </div>
 
             <h1>Compre e venda<br>carros perto de<br>você</h1>
