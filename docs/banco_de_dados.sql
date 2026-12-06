@@ -1,15 +1,8 @@
--- BargainCar | Esquema inicial para MariaDB/MySQL
--- Execute apenas em banco vazio: o script recria as tabelas listadas.
--- As cidades serao importadas posteriormente via CSV.
--- Depois de importar este esquema inicial, execute em backend: php spark migrate
--- As migrations sao obrigatorias e adicionam os dados detalhados dos veiculos,
--- controle de renovacao, negociacoes, horario de contato e visualizacoes.
--- O campo Outros e armazenado no JSON de opcionais.
--- Nao execute este esquema inicial sobre um banco existente; use php spark migrate.
--- A estrutura final inclui anuncio_contatos_whatsapp (registrado_em),
--- anuncio_respostas_venda e anuncio_visualizacoes (anuncio_id, ator, dia).
--- As tabelas e colunas adicionais sao criadas pelas migrations, evitando duplicidade.
--- A exclusao logica dos anuncios utiliza deleted_at.
+-- BargainCar | Esquema completo para MariaDB/MySQL
+-- Apenas para instalacao nova ou recriacao: DROP TABLE apaga dados.
+-- Inclui as seis migrations existentes ate 2026-12-06.
+-- Nao execute essas migrations antigas sobre este esquema: duplicariam colunas.
+-- Importe as cidades com php spark db:seed CidadesSeeder.
 
 CREATE DATABASE IF NOT EXISTS bargaincar
     CHARACTER SET utf8mb4
@@ -114,6 +107,15 @@ CREATE TABLE anuncios (
     data_expiracao DATETIME NOT NULL,
     titulo VARCHAR(150) NOT NULL,
     ano SMALLINT UNSIGNED NOT NULL,
+    ano_fabricacao SMALLINT UNSIGNED NULL,
+    ano_modelo SMALLINT UNSIGNED NULL,
+    quilometragem INT UNSIGNED NULL,
+    combustivel VARCHAR(40) NULL,
+    cambio VARCHAR(40) NULL,
+    fabricante VARCHAR(80) NULL,
+    modelo VARCHAR(100) NULL,
+    versao VARCHAR(120) NULL,
+    opcionais TEXT NULL,
     preco DECIMAL(12, 2) NOT NULL,
     cor VARCHAR(50) NOT NULL,
     descricao TEXT NOT NULL,
@@ -123,7 +125,9 @@ CREATE TABLE anuncios (
     status ENUM('ativo', 'pendente', 'expirado')
         NOT NULL DEFAULT 'ativo',
     deleted_at DATETIME NULL,
-    motivo_indisponibilidade ENUM('exclusao_vendedor', 'exclusao_loja', 'moderacao')
+    renovacao_notificada_em DATETIME NULL,
+    renovacao_recusada_em DATETIME NULL,
+    motivo_indisponibilidade ENUM('exclusao_vendedor', 'exclusao_loja', 'moderacao', 'vendido', 'exclusao_definitiva')
         NULL DEFAULT NULL,
     anuncio_origem_id INT UNSIGNED NULL DEFAULT NULL,
 
@@ -223,4 +227,37 @@ CREATE TABLE tokens_recuperacao_senha (
         FOREIGN KEY (usuario_id)
         REFERENCES usuarios(id)
         ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Registro de contatos pelo WhatsApp
+CREATE TABLE anuncio_contatos_whatsapp (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    anuncio_id INT UNSIGNED NOT NULL,
+    ator CHAR(64) NOT NULL,
+    dia DATE NOT NULL,
+    resposta_comprador TINYINT UNSIGNED NULL,
+    registrado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY (anuncio_id, ator, dia),
+    INDEX (ator, anuncio_id),
+    INDEX (dia, ator),
+    FOREIGN KEY (anuncio_id) REFERENCES anuncios(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Respostas sobre venda
+CREATE TABLE anuncio_respostas_venda (
+    anuncio_id INT UNSIGNED NOT NULL PRIMARY KEY,
+    vendido TINYINT UNSIGNED NOT NULL,
+    dia_resposta DATE NOT NULL,
+    INDEX (vendido, dia_resposta),
+    FOREIGN KEY (anuncio_id) REFERENCES anuncios(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Visualizacoes dos anuncios
+CREATE TABLE anuncio_visualizacoes (
+    anuncio_id INT UNSIGNED NOT NULL,
+    ator CHAR(64) NOT NULL,
+    dia DATE NOT NULL,
+    PRIMARY KEY (anuncio_id, ator, dia),
+    INDEX (dia),
+    FOREIGN KEY (anuncio_id) REFERENCES anuncios(id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
