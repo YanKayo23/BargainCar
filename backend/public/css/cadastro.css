@@ -345,3 +345,10 @@ body {
 /* Mantém as sugestões acima dos demais campos do cadastro. */
 .campo-cidade:focus-within { position: relative; z-index: 110; }
 #resultados_cidades { color: #222; }
+
+/* Lista flutuante de cidades, sem alterar o fluxo do formulário. */
+.campo-cidade { position: relative; z-index: 110; }
+.cidade-container { min-width: 0; }
+#resultados_cidades { overscroll-behavior: contain; }
+.cidade-mensagem { padding: 12px; font-size: 14px; color: #687587; }
+.cidade-opcao + .cidade-opcao { border-top: 1px solid #edf0f4; }
