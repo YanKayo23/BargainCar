@@ -38,7 +38,7 @@ class NegociacaoService
         }
 
         $this->db->query(
-            'INSERT INTO anuncio_contatos_whatsapp (anuncio_id, ator, dia) VALUES (?, ?, ?)
+            'INSERT INTO anuncio_contatos_whatsapp (anuncio_id, ator, dia, registrado_em) VALUES (?, ?, ?, CURRENT_TIMESTAMP)
              ON DUPLICATE KEY UPDATE id = id',
             [$anuncioId, $this->atores($sessao)[0], $this->hoje()->format('Y-m-d')]
         );
@@ -62,6 +62,7 @@ class NegociacaoService
             ->whereIn('c.id', $ultimosContatos)
             ->where('c.resposta_comprador', null)
             ->where('c.dia >=', $this->inicioAcompanhamento())
+            ->where('c.registrado_em <= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 MINUTE)', null, false)
             ->groupStart()
                 ->where('a.motivo_indisponibilidade', null)
                 ->orWhereNotIn('a.motivo_indisponibilidade', ['moderacao', 'exclusao_definitiva'])
@@ -79,7 +80,8 @@ class NegociacaoService
 
         $recentes = $this->db->table('anuncio_contatos_whatsapp')
             ->select('anuncio_id')
-            ->where('dia >=', $this->inicioAcompanhamento());
+            ->where('dia >=', $this->inicioAcompanhamento())
+            ->where('registrado_em <= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 MINUTE)', null, false);
 
         return $this->db->table('anuncios a')
             ->select('a.id, a.titulo')
@@ -118,6 +120,7 @@ class NegociacaoService
 
         $this->db->table('anuncio_contatos_whatsapp')
             ->where('id', $contatoId)
+            ->where('registrado_em <= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 MINUTE)', null, false)
             ->whereIn('ator', $atores)
             ->where('dia >=', $this->inicioAcompanhamento())
             ->where('resposta_comprador', null)
@@ -139,7 +142,7 @@ class NegociacaoService
                AND (a.motivo_indisponibilidade IS NULL OR a.motivo_indisponibilidade NOT IN (?, ?))
                AND (? = 0 OR EXISTS (
                    SELECT 1 FROM anuncio_contatos_whatsapp c
-                   WHERE c.anuncio_id = a.id AND c.dia >= ?
+                   WHERE c.anuncio_id = a.id AND c.dia >= ? AND c.registrado_em <= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 5 MINUTE)
                ))
              ON DUPLICATE KEY UPDATE
                  dia_resposta = IF(vendido = 1, dia_resposta, VALUES(dia_resposta)),
