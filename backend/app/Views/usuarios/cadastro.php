@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crie sua conta - BargainCar</title>
-    <link rel="stylesheet" href="<?= base_url('css/cadastro.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/cadastro.css') ?>?v=20261206">
 </head>
 
 <body>
@@ -132,6 +132,7 @@
                         <div class="cidade-container">
                             <input
                                 id="cidade_busca"
+                                data-cidades-url="<?= esc(site_url('cidades'), 'attr') ?>"
                                 name="cidade_busca"
                                 type="text"
                                 value="<?= esc(old('cidade_busca')) ?>"
@@ -211,7 +212,7 @@
         </section>
     </main>
 
-    <script src="<?= base_url('js/cadastro.js') ?>"></script>
+    <script src="<?= base_url('js/cadastro.js') ?>?v=20261206"></script>
 </body>
 
 </html>

@@ -341,3 +341,7 @@ body {
 .foto-acoes small { color: #687587; line-height: 1.4; }
 .foto-acoes .foto-erro { color: #a21d25; }
 @media (max-width: 420px) { .foto-seletor { align-items: flex-start; flex-direction: column; } }
+
+/* Mantém as sugestões acima dos demais campos do cadastro. */
+.campo-cidade:focus-within { position: relative; z-index: 110; }
+#resultados_cidades { color: #222; }

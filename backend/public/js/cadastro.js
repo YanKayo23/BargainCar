@@ -34,7 +34,7 @@ campoCidade.addEventListener('input', async () => {
 
     try {
         const resposta = await fetch(
-            '/cidades?busca=' + encodeURIComponent(termo),
+            campoCidade.dataset.cidadesUrl + '?busca=' + encodeURIComponent(termo),
             { signal: sinal }
         );
 
@@ -45,6 +45,13 @@ campoCidade.addEventListener('input', async () => {
         const cidades = await resposta.json();
 
         if (sinal.aborted || campoCidade.value.trim() !== termo) {
+            return;
+        }
+
+        if (!Array.isArray(cidades)) throw new Error('Resposta inválida');
+        if (cidades.length === 0) {
+            resultados.textContent = 'Nenhuma cidade encontrada.';
+            campoCidade.setAttribute('aria-expanded', 'true');
             return;
         }
 
@@ -72,7 +79,7 @@ campoCidade.addEventListener('input', async () => {
         );
 
     } catch (erro) {
-        if (erro.name !== 'AbortError') {
+        if (erro.name !== 'AbortError' && !sinal.aborted && campoCidade.value.trim() === termo) {
             resultados.textContent = 'Erro ao pesquisar cidades.';
             campoCidade.setAttribute('aria-expanded', 'true');
         }
