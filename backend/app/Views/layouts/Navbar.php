@@ -29,11 +29,13 @@ if ($cidadeId !== '' && ctype_digit($cidadeId)) {
 ?>
 <!-- Bootstrap 5: inclua uma única vez no layout geral caso já o utilize. -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="<?= base_url('css/Navbar.css') ?>?v=20261128">
+<link rel="stylesheet" href="<?= base_url('css/Navbar.css') ?>?v=20261206-logo">
 
 <nav id="bc-navbar" class="navbar navbar-expand-xl fixed-top bc-navbar" aria-label="Navegação principal">
   <div class="container-fluid bc-navbar-conteudo">
-    <a class="navbar-brand bc-navbar-marca" href="<?= site_url('/') ?>">Bargain<span>Car</span></a>
+    <a class="navbar-brand bc-navbar-marca" href="<?= site_url('/') ?>">
+      <img class="bc-navbar-logo" src="<?= esc(base_url('img/Logo%20BargainCar%20em%20Azul%20e%20Branco.png'), 'attr') ?>" alt="BargainCar" width="180">
+    </a>
 
     <button class="navbar-toggler bc-navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#bc-navbar-collapse" aria-controls="bc-navbar-collapse" aria-expanded="false" aria-label="Abrir navegação">
       <span class="navbar-toggler-icon"></span>
