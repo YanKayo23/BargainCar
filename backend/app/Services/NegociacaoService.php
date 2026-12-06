@@ -151,17 +151,33 @@ class NegociacaoService
         );
     }
 
+    public function registrarVisualizacao(int $anuncioId, int $vendedorId, SessionInterface $sessao): void
+    {
+        if ((int) $sessao->get('usuario_id') === $vendedorId) return;
+        if (!$sessao->get('usuario_id') && !$sessao->get('negociacao_visitante')) {
+            $sessao->set('negociacao_visitante', bin2hex(random_bytes(32)));
+        }
+        $atores = $this->atores($sessao);
+        $dia = $this->hoje()->format('Y-m-d');
+        if (count($atores) > 1) {
+            $this->db->query('DELETE FROM anuncio_visualizacoes WHERE anuncio_id = ? AND dia = ? AND ator = ?', [$anuncioId, $dia, $atores[1]]);
+        }
+        $this->db->query('INSERT INTO anuncio_visualizacoes (anuncio_id, ator, dia) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE ator = ator', [$anuncioId, $atores[0], $dia]);
+    }
+
     public function resumoDiario(): array
     {
         return $this->db->query(
             'SELECT dia, SUM(pessoas_whatsapp) AS pessoas_whatsapp,
-                    SUM(vendas_confirmadas) AS vendas_confirmadas
+                    SUM(vendas_confirmadas) AS vendas_confirmadas, SUM(visualizacoes) AS visualizacoes
              FROM (
-                 SELECT dia, COUNT(DISTINCT ator) AS pessoas_whatsapp, 0 AS vendas_confirmadas
+                 SELECT dia, COUNT(DISTINCT ator) AS pessoas_whatsapp, 0 AS vendas_confirmadas, 0 AS visualizacoes
                  FROM anuncio_contatos_whatsapp GROUP BY dia
                  UNION ALL
-                 SELECT dia_resposta AS dia, 0 AS pessoas_whatsapp, COUNT(*) AS vendas_confirmadas
+                 SELECT dia_resposta AS dia, 0 AS pessoas_whatsapp, COUNT(*) AS vendas_confirmadas, 0 AS visualizacoes
                  FROM anuncio_respostas_venda WHERE vendido = 1 GROUP BY dia_resposta
+                 UNION ALL
+                 SELECT dia, 0, 0, COUNT(*) FROM anuncio_visualizacoes GROUP BY dia
              ) t
              GROUP BY dia ORDER BY dia'
         )->getResultArray();

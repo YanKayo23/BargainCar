@@ -10,7 +10,7 @@ class ExportarNegociacoes extends BaseCommand
 {
     protected $group = 'BargainCar';
     protected $name = 'negociacoes:exportar';
-    protected $description = 'Exporta pessoas que abriram o WhatsApp e vendas confirmadas por dia.';
+    protected $description = 'Exporta pessoas que abriram o WhatsApp vendas confirmadas e visualizações por dia.';
     protected $usage = 'negociacoes:exportar';
 
     public function run(array $params)
@@ -31,7 +31,7 @@ class ExportarNegociacoes extends BaseCommand
             }
 
             try {
-                $gravado = fputcsv($saida, ['dia', 'pessoas_whatsapp', 'vendas_confirmadas'], ';', '"', '') !== false;
+                $gravado = fputcsv($saida, ['dia', 'pessoas_whatsapp', 'vendas_confirmadas', 'visualizacoes'], ';', '"', '') !== false;
                 foreach ($linhas as $linha) {
                     if (!$gravado || fputcsv($saida, $linha, ';', '"', '') === false) {
                         $gravado = false;

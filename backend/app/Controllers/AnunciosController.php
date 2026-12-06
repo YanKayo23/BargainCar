@@ -269,6 +269,7 @@ class AnunciosController extends BaseController
     public function ver(int $id): string
     {
         [$anuncio, $perfil] = $this->anuncioPublico($id);
+        (new NegociacaoService(db_connect()))->registrarVisualizacao($id, (int) $anuncio['usuario_id'], session());
 
         $midias = (new MidiaModel())
             ->where('anuncio_id', $id)
