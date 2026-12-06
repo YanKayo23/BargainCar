@@ -20,7 +20,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 - Filtragem e exibição de anúncios por proximidade geográfica (cidade de origem do usuário + cidades vizinhas).
 - A negociação e a efetivação da venda ocorrem fora da plataforma (o sistema não processa pagamentos).
 - Sistema de expiração de anúncios: cada anúncio permanece ativo por 30 dias.
-- Três dias antes do fim do período, o anúncio entra em estado pendente e o vendedor recebe uma notificação (por e-mail) perguntando se o veículo ainda está à venda.
+- Três dias antes do fim do período, o anúncio entra em estado pendente e o vendedor recebe uma notificação (por e-mail e por solicitação de renovação na página inicial) perguntando se o veículo ainda está à venda.
 - Caso o vendedor confirme, o anúncio é renovado por mais 30 dias. Caso não responda até o fim do prazo, o anúncio expira automaticamente.
 - Perfil de Loja (empresa), vinculado a um Usuário, com dados próprios separados do perfil pessoal.
 
@@ -43,13 +43,13 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 **Requisitos Funcionais (RF)**
 
 - RF01: O sistema deve permitir que o usuário crie uma conta com nome, e-mail, CPF, cidade padrão, contato padrão e senha.
-- RF02: O sistema deve mostrar somente o nome, fotos, anúncios ativos e o tempo de criação da conta para as pessoas que estiverem vendo o perfil do usuário.
-- RF03: O sistema deve permitir que o usuário crie seus anúncios com informações básicas como ano, preço e cor, além de descrição do veículo, incluindo defeitos, débitos pendentes e situação da documentação.
-- RF04: O sistema deve permitir fotos e, opcionalmente, um vídeo ao anúncio; são obrigatórias de 3 a 5 fotos para publicação.
+- RF02: O perfil público apresenta nome, fotos, tempo de conta, anúncios disponíveis, quantidade de anúncios, ordenação e loja ativa vinculada, quando existente. Dados pessoais privados não são expostos.
+- RF03: Criar anúncios com fabricante, modelo, versão, ano de fabricação e ano-modelo, preço, cor, descrição, informações veiculares, documentação e acessórios, incluindo campo outros. O título é gerado automaticamente a partir de fabricante, modelo, versão e ano-modelo.
+- RF04: O sistema deve permitir fotos e, opcionalmente, um vídeo ao anúncio; são obrigatórias de 3 a 10 fotos para publicação.
 - RF05: O sistema deve permitir que o usuário defina a localização e o contato do anúncio, podendo usar a localização e contato padrão do perfil ou escolher outro.
 - RF06: O sistema deve permitir que o usuário marque anúncios pelos quais está interessado.
 - RF07: O sistema deve permitir que o usuário envie e responda perguntas (que serão públicas) nos anúncios.
-- RF08: O sistema deve notificar o vendedor por e-mail quando o anúncio estiver a 3 dias de expirar, perguntando se o veículo ainda está à venda.
+- RF08: O sistema deve notificar o vendedor por e-mail e por solicitação de renovação na página inicial quando o anúncio estiver a 3 dias de expirar, perguntando se o veículo ainda está à venda.
 - RF09: O sistema deve renovar o anúncio por mais 30 dias caso o vendedor confirme que o veículo ainda está à venda, ou expirá-lo automaticamente caso não haja resposta.
 - RF10: O sistema deve exibir automaticamente anúncios de cidades próximas à cidade padrão do usuário.
 - RF11: O sistema deve permitir que o usuário busque anúncios por título, cidade e distância máxima em relação à cidade padrão ou à cidade pesquisada.
@@ -70,6 +70,15 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 - RF25: Excluir logicamente anúncios disponíveis na desativação da loja e permitir operações manuais somente após reativação da mesma loja.
 - RF26: Impedir restauração e republicação pelo vendedor de anúncios removidos por moderação.
 
+- RF27: Gerar automaticamente o título do anúncio durante o preenchimento dos dados do veículo, na ordem fabricante, modelo, versão e ano-modelo.
+- RF28: Contabilizar acessos únicos diários ao WhatsApp por pessoa e anúncio.
+- RF29: Acompanhar separadamente as negociações iniciadas pelo WhatsApp e coletar respostas de comprador e vendedor sobre a venda.
+- RF30: Exportar relatórios de negociações e vendas confirmadas.
+- RF31: Exibir até três lojas próximas dentro do raio pesquisado e utilizar localização aproximada por IP como recurso de localização.
+- RF32: Permitir marcar um veículo como vendido, retirando o anúncio da consulta pública e preservando-o no histórico privado.
+- RF33: Exibir perfil público da loja com informações comerciais, localização, contato e anúncios disponíveis.
+- RF34 (planejado): Contabilizar visualizações únicas diárias dos anúncios e disponibilizar as métricas ao anunciante e nos relatórios.
+
 **Requisitos Não Funcionais (RNF)**
 
 - RNF01: O sistema deve exigir autenticação para acessar áreas restritas (ex: editar perfil).
@@ -77,7 +86,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 - RNF03: Imagens enviadas pelos usuários devem ser comprimidas automaticamente para otimizar o carregamento.
 - RNF04: A interface deve ser responsiva, adaptando-se a celulares, tablets e desktops.
 - RNF05: O sistema deve suportar crescimento de usuários sem perda significativa de performance.
-- RNF06: Arquivos de mídia devem ter limite de tamanho por upload: fotos em JPG, PNG ou WebP até 5 MB cada; vídeo em MP4 até 50 MB.
+- RNF06: Arquivos de mídia devem ter limite de tamanho por upload: fotos em JPG, PNG ou WebP até 10 MB cada; vídeo em MP4 até 50 MB.
 - RNF07: As senhas dos usuários devem ser armazenadas como hashes seguros, nunca em texto puro ou criptografia reversível.
 - RNF07.1: Os formulários de criação e redefinição de senha devem validar no servidor o mínimo de 8 caracteres e pelo menos uma letra maiúscula de A a Z; letras minúsculas, números e símbolos são permitidos, mas não obrigatórios.
 - RNF07.2: O ícone de olho deve alternar a visibilidade do texto digitado sem modificar a senha, com indicação acessível do estado mostrar/ocultar.
@@ -102,11 +111,11 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 **Pré-condição:** Usuário está autenticado (CPF e senha)
 **Fluxo principal:**
 1. Usuário clica em "Novo Anúncio"
-2. Usuário preenche título do anúncio, descrição, informações de contato, de 3 a 5 fotos (vídeo opcional)
+2. Usuário preenche os dados do veículo (título gerado automaticamente), descrição, informações de contato, de 3 a 10 fotos (vídeo opcional)
 3. Usuário clica em "Salvar"
 4. Sistema exibe o anúncio no perfil do usuário e na lista de anúncios para a região do anúncio
 
-**Fluxo alternativo:** Se o título estiver vazio ou o anúncio tiver menos de 3 ou mais de 5 fotos, sistema exibe erro e não salva.
+**Fluxo alternativo:** Se o título estiver vazio ou o anúncio tiver menos de 3 ou mais de 10 fotos, sistema exibe erro e não salva.
 
 ### Caso de Uso: Login
 **Ator:** Usuário
@@ -166,7 +175,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 
 ### Caso de Uso: Consultar Histórico de Anúncios
 **Ator:** Proprietário autenticado.
-**Fluxo principal:** Acessa Meu Perfil ou Perfil da Loja e abre a seção Histórico de anúncios, separada dos anúncios atuais. Cada item mostra foto principal, título, preço, data de exclusão ou expiração, situação e ação elegível (Restaurar ou Republicar). Exibir uma única situação: Excluído, Expirado ou Removido por moderação. Para Expirado, mostrar a data de expiração; para Excluído ou Removido por moderação, mostrar a data da remoção. Anúncios pessoais e de cada loja são consultados separadamente. O proprietário pode consultar o histórico de uma loja desativada em área privada, sem executar ações de publicação.
+**Fluxo principal:** Acessa Meu Perfil ou Perfil da Loja e abre a seção Histórico de anúncios, separada dos anúncios atuais. Cada item mostra foto principal, título, preço, data de exclusão ou expiração, situação e ação elegível (Restaurar ou Republicar). Exibir uma única situação: Excluído, Expirado, Vendido ou Removido por moderação. Para Expirado, mostrar a data de expiração; para Excluído ou Removido por moderação, mostrar a data da remoção. Anúncios pessoais e de cada loja são consultados separadamente. O proprietário pode consultar o histórico de uma loja desativada em área privada, sem executar ações de publicação.
 **Fluxo alternativo:** Histórico vazio exibe mensagem informativa; acesso de terceiros é recusado. Itens moderados não oferecem ações de publicação.
 
 ### Caso de Uso: Restaurar Anúncio
@@ -185,7 +194,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 **Fluxo principal:**
 1. Proprietário seleciona Republicar; POST protegido prepara formulário com dados e mídias anteriores.
 2. Proprietário revisa, altera dados e mídias se desejar e confirma a publicação.
-3. Servidor revalida origem, autorização, prazo vencido e todos os requisitos de criação (inclusive 3 a 5 fotos e vídeo opcional).
+3. Servidor revalida origem, autorização, prazo vencido e todos os requisitos de criação (inclusive 3 a 10 fotos e vídeo opcional).
 4. Cria novo anúncio ativo, com novo ID, data de criação atual e validade de 30 dias, na mesma identidade anunciante. Cria vínculos de mídia próprios, sem copiar favoritos ou perguntas.
 5. Mantém o original no histórico e exibe a nova publicação nos anúncios atuais.
 **Fluxo alternativo:** Cancelamento ou falha de validação não cria publicação nem altera o original. Reenvio da mesma confirmação não cria duplicata.
@@ -203,7 +212,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 3. Usuário clica em "Editar"
 4. Sistema exibe o anúncio com os dados atualizados, no perfil do usuário e na lista de anúncios da região
 
-**Fluxo alternativo:** Se o título estiver vazio ou o anúncio ficar com menos de 3 ou mais de 5 fotos, sistema exibe erro e não salva.
+**Fluxo alternativo:** Se o título estiver vazio ou o anúncio ficar com menos de 3 ou mais de 10 fotos, sistema exibe erro e não salva.
 
 ### Caso de Uso: Buscar Anúncios
 **Ator:** Usuário autenticado ou visitante
@@ -212,7 +221,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 **Interface da barra de pesquisa:**
 - Campo de texto "O que você procura?", para pesquisar pelo nome/título do anúncio.
 - Campo "Cidade", com sugestões de municípios por nome e UF, selecionados pelo código IBGE (`cidade_id`). Opcional quando já existe cidade padrão disponível.
-- **Novo campo "Distância"**, para selecionar o raio máximo de busca a partir da cidade de referência. Valor inicial: **100 km**. Opções predefinidas e únicas: **10, 25, 50, 75 e 100 km**; não é permitido digitar valores personalizados.
+- **Novo campo "Distância"**, para selecionar o raio máximo de busca a partir da cidade de referência. Valor inicial: **100 km**. Opções predefinidas: **10, 25, 50, 75 e 100 km**, ou distância personalizada em quilômetros inteiros positivos.
 - Botão azul destacado "Buscar", com ícone de lupa. A busca somente é executada ao confirmar pelo botão.
 - Os filtros de título e cidade são opcionais e independentes; a distância sempre possui um valor selecionado.
 
@@ -224,7 +233,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 5. Se houver título informado, filtra também pelo título.
 6. Exibe os anúncios disponíveis que atendem a todos os filtros.
 
-**Fluxo alternativo — nenhum anúncio encontrado:** Se a busca não retornar anúncios, o sistema exibirá a mensagem **"Nenhum anúncio encontrado nesse raio. Deseja ampliar a distância?"** e oferecerá um botão para selecionar a próxima distância predefinida maior (10 → 25 → 50 → 75 → 100 km). Ao confirmar, o sistema repetirá a busca mantendo a cidade e o termo informados. Se o raio já for de 100 km, não oferecerá ampliação e exibirá **"Nenhum anúncio encontrado em até 100 km. Tente outra cidade ou outro termo de pesquisa."** O sistema nunca ampliará o raio automaticamente sem a ação do usuário.
+**Fluxo alternativo — nenhum anúncio encontrado:** Exibir mensagem informativa e permitir ajustar a distância ou os demais filtros. Não ampliar automaticamente.
 
 **Combinações de filtros:**
 - **Somente título:** busca pelo título na região da cidade padrão, respeitando a distância selecionada.
@@ -233,7 +242,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 - **Somente distância alterada:** utiliza a cidade padrão como centro da busca, se disponível.
 - **Nenhum filtro alterado:** utiliza a cidade padrão e a distância inicial de 100 km; visitantes sem cidade de referência devem selecioná-la.
 
-**Regras complementares:** O raio padrão é 100 km e pode ser reduzido pelo usuário somente às opções predefinidas, sem ultrapassar 100 km. A distância é uma aproximação em linha reta, não rodoviária. A busca pública exibe somente anúncios publicáveis conforme RN13, com status `ativo` ou `pendente`. As opções definitivas são 10, 25, 50, 75 e 100 km, sendo 100 km o limite máximo.
+**Regras complementares:** O raio padrão é 100 km e pode ser reduzido pelo usuário pelas opções predefinidas ou por valor personalizado. A distância é uma aproximação em linha reta, não rodoviária. A busca pública exibe somente anúncios publicáveis conforme RN13, com status `ativo` ou `pendente`. As opções predefinidas são 10, 25, 50, 75 e 100 km, além de valor personalizado.
 
 ### Caso de Uso: Selecionar Cidade
 **Ator:** Usuário
@@ -295,7 +304,7 @@ Sistemas de anúncios de venda frequentemente exibem produtos que despertam o in
 `id, usuario_id (FK), cidade_id (FK, cidade padrão da loja), contato, nome_empresa, data_cadastro, cnpj (opcional), deleted_at (opcional)`
 
 **Anúncio**
-`id, tipo_anunciante (pessoa ou loja), usuario_id (FK), loja_id (FK, opcional), deleted_at (opcional), motivo_indisponibilidade (opcional), anuncio_origem_id (FK opcional), cidade_id (FK, padrão ou variante), informacoes_contato (padrão ou variante), data_criacao, data_expiracao, titulo, ano, preco, cor, descricao, defeitos, debitos_pendentes, situacao_documentacao, status (ativo, pendente, expirado)`
+`id, tipo_anunciante (pessoa ou loja), usuario_id (FK), loja_id (FK, opcional), deleted_at (opcional), motivo_indisponibilidade (opcional), anuncio_origem_id (FK opcional), cidade_id (FK, padrão ou variante), informacoes_contato (padrão ou variante), data_criacao, data_expiracao, titulo, ano, preco, cor, descricao, defeitos, debitos_pendentes, situacao_documentacao, status (ativo, pendente, expirado, vendido)`
 
 **Mídia**
 `id, anuncio_id (FK), tipo (foto ou video), caminho_arquivo, ordem`
@@ -323,7 +332,7 @@ As mídias republicadas devem possuir registros próprios e arquivos independent
 
 *Notas de modelagem:*
 - `Cidade` guarda latitude e longitude para calcular a distância entre cidades (ver seção Arquitetura). Os dados vêm do repositório público `kelvins/Municipios-Brasileiros` (https://github.com/kelvins/Municipios-Brasileiros), que traz código IBGE, nome, UF, latitude e longitude de 5.570 municípios, sob licença MIT (é preciso manter o aviso de licença do repositório de origem). Os dados são importados uma única vez para o MySQL por um script de carga, e o sistema não consulta nenhuma API externa durante o uso. A chave primária da `Cidade` é o código IBGE do município, e o campo `cidade_id` das outras entidades guarda esse código.
-- `Mídia` existe porque um anúncio pode ter de 3 a 5 fotos e, opcionalmente, um vídeo. O arquivo em si fica no servidor; o banco guarda só o caminho.
+- `Mídia` existe porque um anúncio pode ter de 3 a 10 fotos e, opcionalmente, um vídeo. O arquivo em si fica no servidor; o banco guarda só o caminho.
 - `data_expiracao` no Anúncio permite ao sistema descobrir quais anúncios estão a 3 dias de expirar (RF08).
 - `Pergunta` guarda pergunta e resposta juntas: a resposta só pode ser escrita pelo dono do anúncio.
 - `TokenRecuperacaoSenha` guarda o token do link de redefinição (RF16). Guarda-se só o hash do token, com data de expiração, e o registro é marcado como usado depois da redefinição.
@@ -487,7 +496,7 @@ As rotas são declaradas em `app/Config/Routes.php` e direcionadas a Controllers
 | Recuperação de senha | RF16 | Reaproveita o SMTP já usado para a expiração de anúncios (RF08): envia um link de redefinição com token temporário. |
 | Proximidade entre cidades | RF10, RF11 | Tabela `Cidade` com latitude e longitude. A distância é estimada no MySQL pela distância euclidiana em um plano local, convertendo diferenças angulares em quilômetros e corrigindo a longitude pelo cosseno da latitude média. O raio padrão é 100 km e pode ser ajustado pelo usuário, sem API externa. Trata-se de distância aproximada em linha reta, não rodoviária. |
 | Padronização das cidades | RF01, RF05 | O usuário escolhe a cidade em uma lista (base de municípios importada para `Cidade`, conforme a nota na Modelagem de Dados), em vez de digitar texto livre. |
-| Fotos e vídeos | RF04, RNF03, RNF06 | Arquivos guardados no servidor, com o caminho na tabela `Mídia`. Mínimo de 3 e máximo de 5 fotos por anúncio; vídeo opcional (até 1). Imagens comprimidas no upload; limite de tamanho por arquivo. O back-end precisa aceitar uploads multipart e impor o limite de tamanho por arquivo. |
+| Fotos e vídeos | RF04, RNF03, RNF06 | Arquivos guardados no servidor, com o caminho na tabela `Mídia`. Mínimo de 3 e máximo de 10 fotos por anúncio; vídeo opcional (até 1). Imagens comprimidas no upload; limite de tamanho por arquivo. O back-end precisa aceitar uploads multipart e impor o limite de tamanho por arquivo. |
 | Expiração e renovação | RF08, RF09 | Tarefa agendada (cron) que roda todo dia e executa um comando CLI do CodeIgniter 4: marca como pendente os anúncios a 3 dias de expirar, notifica o vendedor e expira os vencidos. |
 | E-mail | RF08, RF16 | Envio via SMTP, usando o serviço de e-mail do CodeIgniter 4 via SMTP e o Brevo como provedor. O Brevo serve apenas para enviar e-mails. |
 | Aplicação web integrada | Decisão de arquitetura | O CodeIgniter entrega páginas e processa formulários na mesma aplicação; não é necessária uma API separada nem configuração CORS para um front-end distinto. |
@@ -568,7 +577,7 @@ As rotas abaixo são caminhos web propostos para Controllers do CodeIgniter 4. A
 | POST | `/auth/login` | Autentica com CPF e senha e inicia a sessão |
 | POST | `/auth/esqueci-senha` | Envia o e-mail de redefinição de senha |
 | POST | `/auth/redefinir-senha` | Define nova senha a partir do link recebido por e-mail |
-| GET | `/usuarios/{id}` | Perfil público (só nome, fotos, anúncios ativos e tempo de conta, conforme RF02) |
+| GET | `/usuarios/{id}` | Perfil público (nome, fotos, anúncios ativos, tempo de conta e loja ativa, conforme RF02) |
 | PUT | `/usuarios/me` 🔒 | Edita os próprios dados |
 | POST | `/lojas` 🔒 | Cria a loja do usuário |
 | GET | `/lojas/{id}` | Página pública da loja |
@@ -603,8 +612,8 @@ As rotas abaixo são caminhos web propostos para Controllers do CodeIgniter 4. A
 ## 6. Regras de Negócio
 
 **Anúncios**
-- RN01: Um anúncio só pode ser salvo com título, de 3 a 5 fotos (vídeo opcional).
-- RN02: Fotos devem ser JPG, PNG ou WebP, com até 5 MB cada (máximo de 5 por anúncio). Caso enviado, o vídeo deve ser MP4, com até 50 MB (máximo de 1 por anúncio).
+- RN01: Um anúncio só pode ser salvo com os dados obrigatórios, título gerado automaticamente e de 3 a 10 fotos (vídeo opcional).
+- RN02: Fotos devem ser JPG, PNG ou WebP, com até 10 MB cada (máximo de 10 por anúncio). Caso enviado, o vídeo deve ser MP4, com até 50 MB (máximo de 1 por anúncio).
 - RN03: Somente o dono do anúncio pode editá-lo ou excluí-lo.
 - RN04: A exclusão de um anúncio exige confirmação do usuário e é realizada por exclusão lógica (Soft Delete), preenchendo `deleted_at` e `motivo_indisponibilidade = exclusao_vendedor`. O anúncio deixa de aparecer em buscas e perfis públicos, mas seu registro e vínculos são preservados.
 - RN05: Cada anúncio pertence a um único usuário. Quando criado em nome da loja, `tipo_anunciante` é `loja` e `loja_id` referencia obrigatoriamente uma loja pertencente a esse usuário; em anúncios pessoais, `tipo_anunciante` é `pessoa` e `loja_id` é nulo.
@@ -624,7 +633,7 @@ As rotas abaixo são caminhos web propostos para Controllers do CodeIgniter 4. A
 
 **Ciclo de vida do anúncio**
 - RN07: Todo anúncio nasce com status `ativo` e fica no ar por 30 dias.
-- RN08: Nos últimos 3 dias antes da expiração, o anúncio passa a `pendente`, mas continua ativo e no ar (visível nas buscas e aberto a favoritos e perguntas), e o vendedor é notificado por e-mail. O anúncio permanece pendente até que o vendedor responda.
+- RN08: Nos últimos 3 dias antes da expiração, o anúncio passa a `pendente`, mas continua ativo e no ar (visível nas buscas e aberto a favoritos e perguntas), e o vendedor é notificado por e-mail e por solicitação de renovação na página inicial. O anúncio permanece pendente até que o vendedor responda.
 - RN09: Se o vendedor confirmar que o veículo ainda está à venda, o anúncio volta a `ativo` e é renovado por mais 30 dias.
 - RN10: Se o vendedor não responder até o fim dos 30 dias, o anúncio sai do ar e passa a `expirado` automaticamente.
 - RN11: Um anúncio expirado não pode ser restaurado nem renovado diretamente. Pode ser republicado com novo ID, reutilizando dados e mídias mediante revisão e validação, preservando o original no histórico.
@@ -643,6 +652,7 @@ As rotas abaixo são caminhos web propostos para Controllers do CodeIgniter 4. A
 |---|---|
 | Excluído | Restaurar, se demais condições atendidas |
 | Expirado | Republicar, se demais condições atendidas |
+| Vendido | Consultar histórico da venda |
 
 | Removido por moderação | Nenhuma pelo vendedor |
 
@@ -657,13 +667,13 @@ A situação é única: moderação tem precedência, seguida de expiração e e
 - RN15.3: Se `termo` estiver preenchido, os resultados também serão filtrados pelo título.
 - RN15.4: Se `cidade_id` for informado, a cidade escolhida será o centro do raio. Caso contrário, utiliza-se a cidade padrão do usuário autenticado.
 - RN15.5: A distância selecionada é aplicada a partir da cidade de referência, independentemente de o usuário pesquisar por título, cidade ou ambos.
-- RN15.6: O back-end deve validar o valor da distância e aceitar apenas valores definidos para a interface. Os únicos valores permitidos são **10, 25, 50, 75 e 100 km**; o padrão e limite máximo são **100 km**.
+- RN15.6: O back-end deve aceitar distâncias em quilômetros inteiros positivos, incluindo as opções predefinidas e valores personalizados. O padrão é 100 km.
 
-- RN15.7: Quando não houver anúncios, o sistema exibirá uma mensagem informativa e, se a distância for inferior a 100 km, oferecerá ampliar para a próxima opção predefinida. A nova pesquisa preservará título e cidade, e somente será executada após confirmação do usuário.
-- RN15.8: Se não houver resultados com raio de 100 km, o sistema não oferecerá distâncias maiores e orientará o usuário a pesquisar outro termo ou outra cidade.
+- RN15.7: Quando não houver anúncios, exibir mensagem informativa e permitir ajustar a distância, preservando título e cidade.
+- RN15.8: A ampliação da distância depende de ação do usuário.
 
 **Perfil, loja e privacidade**
-- RN16: O perfil público do usuário mostra apenas nome, fotos, anúncios ativos e tempo de criação da conta. CPF, CNPJ, contato padrão e localização padrão nunca são exibidos publicamente.
+- RN16: O perfil público apresenta nome, fotos, tempo de conta, anúncios disponíveis, quantidade de anúncios, ordenação e loja ativa vinculada, quando existente. Dados pessoais privados não são expostos.
 - RN17: Um usuário pode manter apenas uma loja ativa por vez, embora possa possuir lojas antigas excluídas logicamente, com dados separados dos dados pessoais.
 - RN18: O CNPJ da loja é opcional.
 - RN18.1: A exclusão de lojas será lógica (`deleted_at`), ocultando a loja e seus anúncios públicos sem apagar seus registros.
@@ -682,6 +692,13 @@ A situação é única: moderação tem precedência, seguida de expiração e e
 - RN22: O sistema não processa pagamentos. A negociação e a venda ocorrem fora da plataforma.
 
 ---
+
+**Métricas e acompanhamento**
+- RN30: Contabilizar somente um acesso ao WhatsApp por pessoa, anúncio e dia.
+- RN31: Cada comprador é acompanhado separadamente por negociação. A regra definida é perguntar uma única vez ao comprador e ao vendedor, cinco minutos após o acesso ao WhatsApp. O prazo ainda requer verificação na implementação.
+- RN32: Anúncios vendidos deixam as buscas e perfis públicos e permanecem no histórico do anunciante ou da loja.
+- RN33 (planejado): Contabilizar uma visualização por pessoa, anúncio e dia, inclusive visitantes sem conta, excluindo acessos do próprio anunciante. Para visitantes anônimos, a identificação será aproximada e deverá respeitar a LGPD.
+- RN34: Processar e comprimir imagens no envio para reduzir armazenamento e otimizar carregamento; decodificar para exibição. A ampliação ou reconstrução de resolução não está confirmada.
 
 ## 7. Funcionalidades futuras (fora do escopo da v1)
 
@@ -706,7 +723,7 @@ A situação é única: moderação tem precedência, seguida de expiração e e
 ## Pendências e decisões atualizadas
 
 - [x] Raio de "cidades próximas": 100 km por padrão, ajustável pelo novo campo de distância da busca.
-- [x] Distâncias predefinidas confirmadas: 10, 25, 50, 75 e 100 km; padrão e máximo 100 km.
+- [x] Distâncias predefinidas confirmadas: 10, 25, 50, 75 e 100 km; padrão 100 km, com distância personalizada.
 - [x] Estado pendente: nos últimos 3 dias, até o vendedor responder; sem resposta, o anúncio expira.
 - [x] Anúncio expirado não é restaurado; republicação com novo ID e reaproveitamento de dados e mídias.
 - [x] RF01 usa apenas CPF (o CNPJ fica na Loja).
@@ -717,11 +734,11 @@ A situação é única: moderação tem precedência, seguida de expiração e e
 - [x] Dependências: Composer e recursos do PHP/CodeIgniter.
 - [x] Login: CPF e senha, autenticação por sessão e Filters.
 - [x] Segurança: hash de senha, CSRF, validação, limite de 5 tentativas incorretas com bloqueio de 1 minuto e controles de privacidade.
-- [x] Anúncios: mínimo de 3 e máximo de 5 fotos; vídeo opcional.
+- [x] Anúncios: mínimo de 3 e máximo de 10 fotos; vídeo opcional.
 - [x] Busca e visualização públicas sem login; ações interativas exigem login.
 - [x] Anúncios de loja: `loja_id` explícito e validado.
 - [x] Exclusão de anúncios: Soft Delete com `deleted_at`, restauração elegível pelo proprietário e histórico privado.
-- [x] Notificações: somente e-mail na v1; push fora do escopo.
+- [x] Notificações: e-mail e avisos internos na página inicial; push fora do escopo.
 - [x] Provedor SMTP: Brevo, para expiração e recuperação de senha.
 - [ ] (Adiado) Configurar Brevo SMTP e guardar credenciais em `.env` fora do repositório.
 - [ ] (Implementação) Definir política de retenção de dados pessoais e pedidos de exclusão conforme LGPD.
@@ -751,7 +768,7 @@ A retenção dos dados não será indefinida: definir política de retenção, a
 | Anúncio excluído atinge a validade | Exibir somente Expirado; permitir republicação se elegível, nunca restauração. |
 | Restauração cancelada ou no instante do vencimento | Nenhuma alteração; vencido oferece republicação se elegível. |
 | Republicação confirmada | Novo ID, 30 dias, mídias próprias, original intacto, nenhum favorito ou pergunta copiado. |
-| Republicação com menos de 3 ou mais de 5 fotos ou dados inválidos | Recusa sem criar registro parcial. |
+| Republicação com menos de 3 ou mais de 10 fotos ou dados inválidos | Recusa sem criar registro parcial. |
 | Loja desativada | Histórico privado consultável, nenhuma restauração/republicação; anúncios antes disponíveis excluídos logicamente. |
 | Reativação da mesma loja | Nenhum retorno automático; ações manuais conforme validade. |
 | Tentativa de usar outra loja ou conta | Recusa no servidor, mesmo alterando IDs ou parâmetros. |
@@ -773,3 +790,20 @@ A retenção dos dados não será indefinida: definir política de retenção, a
 - [ ] Proteger armazenamento e entrega de mídias, migrar arquivos e invalidar caches antigos.
 - [ ] Aplicar política de retenção e LGPD a históricos e mídias.
 - [ ] Executar os critérios de aceitação e testes de regressão das funcionalidades existentes.
+
+## 9. Atualização de escopo — decisões de 6 de dezembro de 2026
+
+- Busca por título, cidade e distância personalizada; localização aproximada por IP e lojas próximas.
+- Cadastro veicular padronizado, título automático (ex.: Chevrolet Onix LT 2024), documentação em atraso e acessórios com opção outros; seleção e remoção individual de fotos.
+- Mídias: 3 a 10 fotos de até 10 MB cada e um vídeo MP4 opcional de até 50 MB.
+- Validade de 30 dias, aviso por e-mail e na home três dias antes, renovação sem recadastrar o veículo; após expirar, recuperação da publicação pelo histórico conforme fluxo de republicação documentado.
+- Exclusão lógica recuperável pelo histórico; veículos vendidos ficam no histórico privado. O gerenciamento também contempla exclusão definitiva, sujeita à autorização e política de retenção.
+- Métricas de WhatsApp, acompanhamento de negociações e exportação de negociações e vendas confirmadas.
+
+### Pendências de implementação ou validação
+
+- [ ] Implementar/validar visualizações únicas diárias, incluindo visitantes anônimos e excluindo o anunciante, e incluir nos relatórios.
+- [ ] Confirmar ou implementar o intervalo de cinco minutos e a pergunta única por negociação para cada participante.
+- [ ] Verificar o processamento de imagens e eventual ampliação de resolução na exibição.
+- [ ] Conferir a lista integral dos campos veiculares, rotas, tabelas e migrations atuais com o código; os diagramas e esquemas anteriores permanecem como referência de projeto, não como inventário verificado da implementação.
+- [ ] Executar testes de regressão e atualizar o checklist de implementação anterior conforme os resultados.
