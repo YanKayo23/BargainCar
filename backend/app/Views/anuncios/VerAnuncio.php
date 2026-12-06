@@ -337,13 +337,15 @@ $situacao = $situacoes[$situacaoOriginal]
             </div>
 
             <?php $opcionaisVeiculo = \App\Libraries\VeiculoDados::opcionaisSelecionados($anuncio['opcionais'] ?? null); ?>
-            <?php if ($opcionaisVeiculo !== []): ?>
+            <?php $outrosOpcionais = \App\Libraries\VeiculoDados::outrosOpcionais($anuncio['opcionais'] ?? null); ?>
+            <?php if ($opcionaisVeiculo !== [] || $outrosOpcionais !== ''): ?>
                 <div class="detalhe">
                     <h3>Opcionais e equipamentos</h3>
                     <ul>
                         <?php foreach ($opcionaisVeiculo as $opcional): ?>
                             <li><?= esc(\App\Libraries\VeiculoDados::OPCIONAIS[$opcional]) ?></li>
                         <?php endforeach; ?>
+                        <?php if ($outrosOpcionais !== ''): ?><li>Outros: <?= esc($outrosOpcionais) ?></li><?php endif; ?>
                     </ul>
                 </div>
             <?php endif; ?>

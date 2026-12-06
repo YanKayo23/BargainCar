@@ -74,6 +74,7 @@ class VeiculoDados
             'fabricante' => 'required|max_length[80]',
             'modelo' => 'required|max_length[100]',
             'versao' => 'permit_empty|max_length[120]',
+            'outros_opcionais' => 'permit_empty|max_length[500]',
         ];
     }
 
@@ -102,8 +103,22 @@ class VeiculoDados
     {
         $campos = array_intersect_key($validados, self::regras());
         $campos['versao'] = $campos['versao'] ?? '';
-        $campos['opcionais'] = json_encode(array_values(array_unique($opcionais)), JSON_UNESCAPED_UNICODE);
+        $outros = trim((string) ($campos['outros_opcionais'] ?? ''));
+        unset($campos['outros_opcionais']);
+        $lista = array_values(array_unique($opcionais));
+        if ($outros !== '') $lista[] = ['outros' => $outros];
+        $campos['opcionais'] = json_encode($lista, JSON_UNESCAPED_UNICODE);
         return $campos;
+    }
+
+    public static function outrosOpcionais(?string $json): string
+    {
+        $lista = json_decode($json ?? '[]', true);
+        if (!is_array($lista)) return '';
+        foreach ($lista as $item) {
+            if (is_array($item) && is_string($item['outros'] ?? null)) return $item['outros'];
+        }
+        return '';
     }
 
     public static function opcionaisSelecionados(?string $json): array

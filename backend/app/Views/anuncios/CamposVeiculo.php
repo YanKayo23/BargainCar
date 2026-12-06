@@ -94,4 +94,9 @@ $selecionados = is_array($selecionados) ? $selecionados : [];
                 <?= in_array($valor, $selecionados, true) ? 'checked' : '' ?>> <?= esc($rotulo) ?></label>
         <?php endforeach; ?>
     </div>
+    <div class="campo">
+        <label for="outros_opcionais">Outros (opcional)</label>
+        <textarea id="outros_opcionais" name="outros_opcionais" maxlength="500" rows="2" placeholder="Ex.: Engate, rack de teto"><?= esc(old('outros_opcionais', VeiculoDados::outrosOpcionais($veiculo['opcionais'] ?? null), false)) ?></textarea>
+        <small class="ajuda">Informe outros acessórios que o veículo possui.</small>
+    </div>
 </fieldset>
