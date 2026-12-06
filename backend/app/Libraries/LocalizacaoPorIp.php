@@ -7,8 +7,37 @@ use Throwable;
 
 class LocalizacaoPorIp
 {
+    public function cidadeVisitante(string $ip): ?array
+    {
+        $sessao = session();
+        $codigo = (int) $sessao->get('home_cidade_visitante');
+        if ($codigo > 0) {
+            $cidade = (new CidadeModel())->find($codigo);
+            if ($cidade) {
+                return $cidade;
+            }
+        }
+
+        if ((int) $sessao->get('geoip_tentativa_ate') > time()) {
+            return null;
+        }
+
+        $cidade = $this->encontrarCidade($ip);
+        if ($cidade) {
+            $sessao->set('home_cidade_visitante', (int) $cidade['codigo_ibge']);
+            $sessao->set('home_cidade_automatica', true);
+        } else {
+            $sessao->set('geoip_tentativa_ate', time() + 300);
+        }
+        return $cidade;
+    }
+
     public function encontrarCidade(string $ip): ?array
     {
+        if (ENVIRONMENT === 'development' && in_array($ip, ['127.0.0.1', '::1'], true)) {
+            $ip = trim((string) env('geoip.testIp', ''));
+        }
+
         if (!env('geoip.enabled', true)
             || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE)) {
             return null;
