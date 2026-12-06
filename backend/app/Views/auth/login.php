@@ -201,6 +201,8 @@
                 margin-top: 10px;
             }
         }
+        .painel-esquerdo .logo { align-self: flex-start; max-width: 100%; background: #fff; border-radius: 10px; padding: 6px 10px; }
+        .painel-esquerdo .logo img { display: block; width: 230px; max-width: 100%; height: auto; }
     </style>
 </head>
 
@@ -211,8 +213,7 @@
     <aside class="painel-esquerdo">
 
         <div class="logo">
-            <div class="logo-icone"></div>
-            BargainCar
+            <img src="<?= esc(base_url('img/Logo%20BargainCar%20em%20Azul%20e%20Branco.png'), 'attr') ?>" alt="BargainCar" width="230">
         </div>
 
         <h1>Novo por aqui?</h1>
