@@ -2,7 +2,13 @@
 -- Execute apenas em banco vazio: o script recria as tabelas listadas.
 -- As cidades serao importadas posteriormente via CSV.
 -- Depois de importar este esquema inicial, execute em backend: php spark migrate
--- As migrations adicionam os dados detalhados dos veiculos sem apagar anuncios.
+-- As migrations sao obrigatorias e adicionam os dados detalhados dos veiculos,
+-- controle de renovacao, negociacoes, horario de contato e visualizacoes.
+-- O campo Outros e armazenado no JSON de opcionais.
+-- Nao execute este esquema inicial sobre um banco existente; use php spark migrate.
+-- A estrutura final inclui anuncio_contatos_whatsapp (registrado_em),
+-- anuncio_respostas_venda e anuncio_visualizacoes (anuncio_id, ator, dia).
+-- As tabelas e colunas adicionais sao criadas pelas migrations, evitando duplicidade.
 -- A exclusao logica dos anuncios utiliza deleted_at.
 
 CREATE DATABASE IF NOT EXISTS bargaincar
@@ -13,6 +19,9 @@ USE bargaincar;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS anuncio_visualizacoes;
+DROP TABLE IF EXISTS anuncio_respostas_venda;
+DROP TABLE IF EXISTS anuncio_contatos_whatsapp;
 DROP TABLE IF EXISTS tokens_recuperacao_senha;
 DROP TABLE IF EXISTS favoritos;
 DROP TABLE IF EXISTS perguntas;
