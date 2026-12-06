@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\DistanciaService;
+use App\Libraries\LocalizacaoPorIp;
 use App\Models\CidadeModel;
 use App\Models\UsuarioModel;
 use App\Models\AnuncioModel;
@@ -54,6 +55,9 @@ class BuscaController extends BaseController
 
                 if (! $cidadeReferencia) {
                     $erro = 'Cidade não encontrada.';
+                } elseif (!session()->get('usuario_id')) {
+                    session()->set('home_cidade_visitante', (int) $cidadeReferencia['codigo_ibge']);
+                    session()->set('home_cidade_automatica', false);
                 }
             }
         } else {
@@ -69,6 +73,10 @@ class BuscaController extends BaseController
                         $usuario['cidade_id']
                     );
                 }
+            }
+
+            if (!$usuarioId) {
+                $cidadeReferencia = (new LocalizacaoPorIp())->cidadeVisitante($this->request->getIPAddress());
             }
 
             if (! $cidadeReferencia) {
