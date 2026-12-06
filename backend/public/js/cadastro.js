@@ -13,82 +13,103 @@ let controlador = null;
 // 1. PESQUISA DE CIDADES
 // ========================================
 
+let temporizador = null;
+
 function limparResultados() {
+    clearTimeout(temporizador);
+    if (controlador) controlador.abort();
     resultados.replaceChildren();
     campoCidade.setAttribute('aria-expanded', 'false');
 }
 
-campoCidade.addEventListener('input', async () => {
-    const termo = campoCidade.value.trim();
+function mensagemCidade(texto) {
+    const mensagem = document.createElement('div');
+    mensagem.className = 'cidade-mensagem';
+    mensagem.setAttribute('role', 'status');
+    mensagem.textContent = texto;
+    resultados.replaceChildren(mensagem);
+    campoCidade.setAttribute('aria-expanded', 'true');
+}
 
-    campoCidadeId.value = '';
-    campoCidade.setCustomValidity('');
-    limparResultados();
-
-    if (controlador) controlador.abort();
-
-    if (termo.length < 2) return;
-
+async function pesquisarCidades(termo) {
     controlador = new AbortController();
     const sinal = controlador.signal;
-
+    mensagemCidade('Buscando cidades...');
     try {
-        const resposta = await fetch(
-            campoCidade.dataset.cidadesUrl + '?busca=' + encodeURIComponent(termo),
-            { signal: sinal }
-        );
-
-        if (!resposta.ok) {
-            throw new Error('Erro ao buscar cidades');
-        }
-
+        const url = new URL(campoCidade.dataset.cidadesUrl, window.location.href);
+        url.searchParams.set('busca', termo);
+        const resposta = await fetch(url, {
+            signal: sinal,
+            cache: 'no-store',
+            headers: { Accept: 'application/json' }
+        });
+        if (!resposta.ok) throw new Error('Falha na consulta');
         const cidades = await resposta.json();
-
-        if (sinal.aborted || campoCidade.value.trim() !== termo) {
-            return;
-        }
-
+        if (sinal.aborted || campoCidade.value.trim() !== termo) return;
         if (!Array.isArray(cidades)) throw new Error('Resposta inválida');
-        if (cidades.length === 0) {
-            resultados.textContent = 'Nenhuma cidade encontrada.';
-            campoCidade.setAttribute('aria-expanded', 'true');
+        if (!cidades.length) {
+            mensagemCidade('Nenhuma cidade encontrada.');
             return;
         }
-
+        resultados.replaceChildren();
         cidades.forEach(cidade => {
             const opcao = document.createElement('button');
-
             opcao.type = 'button';
             opcao.className = 'cidade-opcao';
             opcao.setAttribute('role', 'option');
-            opcao.textContent = `${cidade.nome} - ${cidade.uf}`;
-
+            opcao.textContent = cidade.nome + ' - ' + cidade.uf;
             opcao.addEventListener('click', () => {
-                campoCidade.value = `${cidade.nome} - ${cidade.uf}`;
+                campoCidade.value = opcao.textContent;
                 campoCidadeId.value = cidade.codigo_ibge;
                 campoCidade.setCustomValidity('');
                 limparResultados();
+                campoCidade.focus();
             });
-
             resultados.appendChild(opcao);
         });
-
-        campoCidade.setAttribute(
-            'aria-expanded',
-            cidades.length > 0 ? 'true' : 'false'
-        );
-
+        campoCidade.setAttribute('aria-expanded', 'true');
     } catch (erro) {
-        if (erro.name !== 'AbortError' && !sinal.aborted && campoCidade.value.trim() === termo) {
-            resultados.textContent = 'Erro ao pesquisar cidades.';
-            campoCidade.setAttribute('aria-expanded', 'true');
+        if (!sinal.aborted && campoCidade.value.trim() === termo) {
+            mensagemCidade('Não foi possível buscar cidades. Tente novamente.');
         }
+    }
+}
+
+campoCidade.addEventListener('input', () => {
+    limparResultados();
+    campoCidadeId.value = '';
+    campoCidade.setCustomValidity('');
+    const termo = campoCidade.value.trim();
+    if (termo.length >= 2) {
+        temporizador = setTimeout(() => pesquisarCidades(termo), 250);
+    }
+});
+
+campoCidade.addEventListener('focus', () => {
+    const termo = campoCidade.value.trim();
+    if (!campoCidadeId.value && termo.length >= 2) {
+        limparResultados();
+        temporizador = setTimeout(() => pesquisarCidades(termo), 250);
     }
 });
 
 document.addEventListener('click', evento => {
-    if (!evento.target.closest('.campo-cidade')) {
+    if (!evento.target.closest('.campo-cidade')) limparResultados();
+});
+
+campoCidade.closest('.campo-cidade').addEventListener('keydown', evento => {
+    const opcoes = Array.from(resultados.querySelectorAll('.cidade-opcao'));
+    if (evento.key === 'Escape') {
+        evento.preventDefault();
         limparResultados();
+        campoCidade.focus();
+    } else if (opcoes.length && ['ArrowDown', 'ArrowUp'].includes(evento.key)) {
+        evento.preventDefault();
+        const atual = opcoes.indexOf(document.activeElement);
+        const proximo = evento.key === 'ArrowDown'
+            ? (atual + 1) % opcoes.length
+            : (atual <= 0 ? opcoes.length - 1 : atual - 1);
+        opcoes[proximo].focus();
     }
 });
 
