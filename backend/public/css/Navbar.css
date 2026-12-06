@@ -343,3 +343,8 @@
 .bc-navbar .bc-navbar-troca-form { margin: 0; }
 .bc-navbar .bc-navbar-troca-botao { width: 100%; font-family: inherit; cursor: pointer; text-align: left; }
 .bc-navbar .bc-navbar-troca-botao:hover { background: #eaf2ff; border-color: #c6daf5; }
+
+/* Logo oficial do BargainCar */
+.bc-navbar .bc-navbar-marca { display: inline-flex; align-items: center; flex: 0 0 auto; padding: 0; }
+.bc-navbar .bc-navbar-logo { display: block; width: 180px; height: auto; max-width: 45vw; }
+@media (max-width: 575.98px) { .bc-navbar .bc-navbar-logo { width: 150px; } }
