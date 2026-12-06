@@ -1,0 +1,22 @@
+Credenciais públicas de demonstração. Não utilizar em produção.
+Nome | Email | CPF | Senha
+Ana Ribeiro | demo1@example.invalid | 99000000130 | Demo2026!
+Bruno Martins | demo2@example.invalid | 99000000211 | Demo2026!
+Carla Mendes | demo3@example.invalid | 99000000300 | Demo2026!
+Diego Lima | demo4@example.invalid | 99000000483 | Demo2026!
+Elisa Rocha | demo5@example.invalid | 99000000564 | Demo2026!
+Felipe Alves | demo6@example.invalid | 99000000645 | Demo2026!
+Gabriela Souza | demo7@example.invalid | 99000000726 | Demo2026!
+Hugo Costa | demo8@example.invalid | 99000000807 | Demo2026!
+Isabela Dias | demo9@example.invalid | 99000000998 | Demo2026!
+João Pereira | demo10@example.invalid | 99000001021 | Demo2026!
+Karen Lopes | demo11@example.invalid | 99000001102 | Demo2026!
+Lucas Gomes | demo12@example.invalid | 99000001293 | Demo2026!
+Marina Silva | demo13@example.invalid | 99000001374 | Demo2026!
+Nicolas Reis | demo14@example.invalid | 99000001455 | Demo2026!
+Olivia Melo | demo15@example.invalid | 99000001536 | Demo2026!
+Pedro Ramos | demo16@example.invalid | 99000001617 | Demo2026!
+Rafaela Cruz | demo17@example.invalid | 99000001706 | Demo2026!
+Samuel Vieira | demo18@example.invalid | 99000001889 | Demo2026!
+Talita Nunes | demo19@example.invalid | 99000001960 | Demo2026!
+Victor Castro | demo20@example.invalid | 99000002001 | Demo2026!
