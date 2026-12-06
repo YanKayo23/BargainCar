@@ -352,3 +352,7 @@ body {
 #resultados_cidades { overscroll-behavior: contain; }
 .cidade-mensagem { padding: 12px; font-size: 14px; color: #687587; }
 .cidade-opcao + .cidade-opcao { border-top: 1px solid #edf0f4; }
+
+/* Logo oficial no painel azul, com fundo branco para contraste. */
+.painel-azul .marca { align-self: flex-start; max-width: 100%; background: #fff; border-radius: 10px; padding: 6px 10px; }
+.painel-azul .marca img { display: block; width: 230px; max-width: 100%; height: auto; }
