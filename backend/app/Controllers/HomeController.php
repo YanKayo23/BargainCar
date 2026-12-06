@@ -35,6 +35,7 @@ class HomeController extends BaseController
                 $erro = 'Selecione uma cidade válida da lista.';
             } elseif (!$usuarioId) {
                 $sessao->set('home_cidade_visitante', (int) $cidade['codigo_ibge']);
+                $sessao->set('home_cidade_automatica', false);
             }
         } elseif ($usuarioId) {
             $usuario = (new UsuarioModel())->find($usuarioId);
@@ -42,14 +43,8 @@ class HomeController extends BaseController
                 $cidade = $cidadeModel->find($usuario['cidade_id']);
             }
         } else {
-            $cidadeSalva = (int) $sessao->get('home_cidade_visitante');
-            if ($cidadeSalva > 0) {
-                $cidade = $cidadeModel->find($cidadeSalva);
-            }
-            if (!$cidade) {
-                $cidade = (new LocalizacaoPorIp())->encontrarCidade($this->request->getIPAddress());
-                $cidadeAutomatica = $cidade !== null;
-            }
+            $cidade = (new LocalizacaoPorIp())->cidadeVisitante($this->request->getIPAddress());
+            $cidadeAutomatica = $cidade !== null && (bool) $sessao->get('home_cidade_automatica');
         }
 
         if ($cidade && ! $erro) {
