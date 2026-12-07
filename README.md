@@ -480,7 +480,7 @@ flowchart LR
     CI --> Models[Models e Services]
     Models --> DB[(MySQL)]
     CI --> Arquivos[Armazenamento de fotos e videos]
-    CI --> Email[Brevo SMTP - e-mail]
+    CI --> Email[SMTP - e-mail]
     Cron[Tarefa agendada] --> CLI[Comando CLI do CodeIgniter]
     CLI --> Models
 ```
@@ -493,12 +493,12 @@ As rotas são declaradas em `app/Config/Routes.php` e direcionadas a Controllers
 |---|---|---|
 | Autenticação | RNF01 | Login com CPF e senha, em tela separada do cadastro; o servidor estabelece uma sessão autenticada, verificada por Filters nas requisições seguintes. Senhas armazenadas com hash (RNF07). |
 | Proteção contra tentativas de login | RF21, RNF10 | Contabilizar no servidor as tentativas incorretas consecutivas por conta/CPF normalizado, aplicando bloqueio de 60 segundos na quinta falha. Recusar tentativas durante o bloqueio antes de verificar a senha; após o prazo, permitir novas tentativas com contador zerado. Sucesso anterior ao limite zera o contador. Adotar também proteção complementar contra abuso por origem/IP, sem revelar se o CPF existe. |
-| Recuperação de senha | RF16 | Reaproveita o SMTP já usado para a expiração de anúncios (RF08): envia um link de redefinição com token temporário. |
+| Recuperação de senha | RF16 | Utiliza o serviço nativo de e-mail do CodeIgniter 4 via SMTP para enviar um link de redefinição com token temporário. |
 | Proximidade entre cidades | RF10, RF11 | Tabela `Cidade` com latitude e longitude. A distância é estimada no MySQL pela distância euclidiana em um plano local, convertendo diferenças angulares em quilômetros e corrigindo a longitude pelo cosseno da latitude média. O raio padrão é 100 km e pode ser ajustado pelo usuário, sem API externa. Trata-se de distância aproximada em linha reta, não rodoviária. |
 | Padronização das cidades | RF01, RF05 | O usuário escolhe a cidade em uma lista (base de municípios importada para `Cidade`, conforme a nota na Modelagem de Dados), em vez de digitar texto livre. |
 | Fotos e vídeos | RF04, RNF03, RNF06 | Arquivos guardados no servidor, com o caminho na tabela `Mídia`. Mínimo de 3 e máximo de 10 fotos por anúncio; vídeo opcional (até 1). Imagens comprimidas no upload; limite de tamanho por arquivo. O back-end precisa aceitar uploads multipart e impor o limite de tamanho por arquivo. |
 | Expiração e renovação | RF08, RF09 | Tarefa agendada (cron) que roda todo dia e executa um comando CLI do CodeIgniter 4: marca como pendente os anúncios a 3 dias de expirar, notifica o vendedor e expira os vencidos. |
-| E-mail | RF08, RF16 | Envio via SMTP, usando o serviço de e-mail do CodeIgniter 4 via SMTP e o Brevo como provedor. O Brevo serve apenas para enviar e-mails. |
+| E-mail | RF08, RF16 | Envio pelo serviço nativo de e-mail do CodeIgniter 4 via SMTP, com servidor, remetente e credenciais definidos na configuração do ambiente, sem dependência de um provedor específico. |
 | Aplicação web integrada | Decisão de arquitetura | O CodeIgniter entrega páginas e processa formulários na mesma aplicação; não é necessária uma API separada nem configuração CORS para um front-end distinto. |
 
 ### Cálculo de proximidade entre municípios
@@ -561,7 +561,7 @@ Ao vencer, um anúncio excluído passa a ser exibido apenas como Expirado, sem l
 | Banco de dados | Driver MySQLi do CodeIgniter, Models, Query Builder e Migrations | Adotado |
 | Autenticação | Sessões e Filters do CodeIgniter; avaliar CodeIgniter Shield e adaptação para CPF | Adotado como abordagem; implementação a definir |
 | Hash de senha | `password_hash()` e `password_verify()` do PHP ou integração compatível do Shield | Adotado |
-| E-mail | Serviço Email do CodeIgniter 4 com Brevo SMTP | Adotado; credenciais pendentes |
+| E-mail | Serviço Email do CodeIgniter 4 via SMTP | Implementado para recuperação de senha; configuração e envio dependem do ambiente |
 | Tarefas agendadas | Comandos CLI do CodeIgniter e cron | Adotado |
 | Upload e imagens | UploadedFile, validação e biblioteca de imagens do CodeIgniter | Adotado |
 
@@ -739,8 +739,8 @@ A situação é única: moderação tem precedência, seguida de expiração e e
 - [x] Anúncios de loja: `loja_id` explícito e validado.
 - [x] Exclusão de anúncios: Soft Delete com `deleted_at`, restauração elegível pelo proprietário e histórico privado.
 - [x] Notificações: e-mail e avisos internos na página inicial; push fora do escopo.
-- [x] Provedor SMTP: Brevo, para expiração e recuperação de senha.
-- [ ] (Adiado) Configurar Brevo SMTP e guardar credenciais em `.env` fora do repositório.
+- [x] Método de envio: serviço nativo de e-mail do CodeIgniter 4 via SMTP, sem provedor fixo.
+- [ ] Validar a configuração SMTP e os testes de envio no ambiente de execução; manter credenciais em `.env` fora do repositório.
 - [ ] (Implementação) Definir política de retenção de dados pessoais e pedidos de exclusão conforme LGPD.
 - [ ] (Implementação) Validar integração do CodeIgniter Shield com login por CPF, se adotado.
 - [x] Perguntas ofensivas podem ser excluídas (pelo dono do anúncio ou pelo autor).
